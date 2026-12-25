@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="Bi-LED Matrix Projector Headlight Assembly">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </radialGradient>
+    <radialGradient id="beam" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="1"/>
+      <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.7"/>
+      <stop offset="70%" stop-color="#0284c7" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="housing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="drl" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="640" fill="url(#bg)"/>
+  <ellipse cx="480" cy="540" rx="340" ry="26" fill="#000" opacity="0.45"/>
+  <!-- Outer Headlight Housing -->
+  <path d="M160 260 C220 175, 420 145, 760 190 C815 198, 835 255, 815 320 C785 405, 620 455, 310 435 C200 428, 130 355, 160 260 Z" fill="url(#housing)" stroke="#64748b" stroke-width="4"/>
+  <path d="M185 268 C240 195, 425 168, 742 208 C788 215, 804 262, 786 315 C760 388, 610 432, 320 414 C222 408, 162 348, 185 268 Z" fill="#0b1120" stroke="#334155" stroke-width="2"/>
+  <!-- DRL LED Signature Strip -->
+  <path d="M210 350 C310 398, 560 405, 755 300" fill="none" stroke="url(#drl)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M210 350 C310 398, 560 405, 755 300" fill="none" stroke="#38bdf8" stroke-width="26" stroke-linecap="round" opacity="0.22"/>
+  <!-- Projector 1 -->
+  <circle cx="375" cy="295" r="88" fill="url(#beam)"/>
+  <circle cx="375" cy="295" r="64" fill="#1e293b" stroke="#94a3b8" stroke-width="5"/>
+  <circle cx="375" cy="295" r="46" fill="#020617" stroke="#38bdf8" stroke-width="3"/>
+  <circle cx="375" cy="295" r="28" fill="#e0f2fe"/>
+  <circle cx="363" cy="283" r="9" fill="#ffffff"/>
+  <!-- Projector 2 -->
+  <circle cx="575" cy="282" r="84" fill="url(#beam)"/>
+  <circle cx="575" cy="282" r="58" fill="#1e293b" stroke="#94a3b8" stroke-width="5"/>
+  <circle cx="575" cy="282" r="40" fill="#020617" stroke="#38bdf8" stroke-width="3"/>
+  <circle cx="575" cy="282" r="24" fill="#e0f2fe"/>
+  <circle cx="564" cy="272" r="8" fill="#ffffff"/>
+  <!-- Amber Turn Accent -->
+  <path d="M685 225 L765 245 L750 278 L676 260 Z" fill="#f59e0b" opacity="0.9"/>
+  <!-- Subtle Tech Label -->
+  <text x="480" y="510" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="18" font-weight="600" letter-spacing="4">6000K BI-LED MATRIX PROJECTOR • OEM FITMENT</text>
+</svg>

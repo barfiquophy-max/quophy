@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KWANT ENTERPRISES | Korean Cars, Buses &amp; Genuine Auto Parts</title>
+  <meta name="description" content="Shop direct Korean cars, commercial buses, tested car engines, OEM doors, bumpers, and car accessories. Order online and arrange payment directly via WhatsApp, showroom inspection, bank transfer, or delivery." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <!-- NEW KOREA CONTAINER ARRIVAL PROMO BANNER -->
+  <div class="promo-banner" id="promoBanner">
+    <div class="container promo-banner-inner">
+      <div class="promo-left">
+        <span class="promo-tag">New Arrival</span>
+        <span>Fresh Busan Korea Container Just Landed — 2024 Tucson, County Buses, G4FJ Engines &amp; OEM Doors Ready!</span>
+      </div>
+      <div class="promo-right">
+        <span class="countdown-group" aria-label="Container arrival offer countdown">
+          <span>Batch Deals End:</span>
+          <span class="countdown-box" id="cdDays">03d</span>
+          <span class="countdown-box" id="cdHours">14h</span>
+          <span class="countdown-box" id="cdMins">42m</span>
+          <span class="countdown-box" id="cdSecs">19s</span>
+        </span>
+        <a href="inventory.html" class="btn btn-glass btn-sm" style="padding:0.28rem 0.72rem;font-size:0.74rem;">Shop Arrivals</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP UTILITY BAR -->
+  <div class="top-bar">
+    <div class="container top-bar-inner">
+      <div class="top-bar-left">
+        <span class="top-pill"><span class="status-dot"></span> Sales Desk Open — <span id="topHours">Mon – Sat: 8:00 AM – 6:30 PM</span></span>
+        <a id="topPhoneLink" href="tel:+233240000000" class="top-pill">Call: <span id="topPhoneText">+233 24 000 0000</span></a>
+      </div>
+      <div class="top-bar-right">
+        <button type="button" class="theme-toggle-btn" id="openOrdersBtn" title="Look up past KW- reservations">My Orders</button>
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark or light mode">&#9790; Dark</button>
+        <label for="currencySelect" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Currency</label>
+        <select id="currencySelect" class="currency-select" aria-label="Select display currency">
+          <option value="USD">USD ($)</option>
+          <option value="GHS">GHS (₵)</option>
+          <option value="NGN">NGN (₦)</option>
+          <option value="KRW">KRW (₩)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- STICKY HEADER -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#top" class="brand-logo" id="brandLogoBtn" aria-label="KWANT ENTERPRISES Home">
+        <div class="brand-mark">KW</div>
+        <div class="brand-text">
+          <strong id="brandNameText">KWANT</strong>
+          <span id="brandSubText">ENTERPRISES</span>
+        </div>
+      </a>
+
+      <div class="header-search" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="searchInput" placeholder="Search Korean cars, Hyundai bus, G4FJ engine, door, bumper, SKU..." autocomplete="off" aria-label="Search inventory" />
+        <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="Clear search">&times;</button>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="header-action-btn" id="openCompareBtn" title="Compare items">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+          <span class="action-label">Compare</span>
+          <span class="count-badge" id="compareCount">0</span>
+        </button>
+
+        <button type="button" class="header-action-btn" id="openWishlistBtn" title="Saved items">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span class="action-label">Saved</span>
+          <span class="count-badge" id="wishlistCount">0</span>
+        </button>
+
+        <button type="button" class="header-action-btn cart-trigger" id="openCartBtn" title="Open order bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span class="action-label">Order Bag</span>
+          <span class="count-badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="sub-nav" aria-label="Inventory categories">
+      <div class="container sub-nav-inner">
+        <div class="nav-links" id="topNavLinks">
+          <!-- Populated dynamically from CATEGORIES -->
+        </div>
+        <div class="nav-links">
+          <a href="inventory.html" class="nav-link-btn">Full Inventory</a>
+          <a href="about.html" class="nav-link-btn">About</a>
+          <a href="services.html" class="nav-link-btn">Services &amp; Payment</a>
+          <a href="contact.html" class="nav-link-btn">Contact</a>
+          <span class="nav-notice">&#9889; Zero Online Payment</span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">&#9733; Direct Korean Imports &amp; Genuine OEM Parts</span>
+          <h1>Korean Cars, Commercial Buses &amp; <span class="accent-text">Genuine Auto Parts</span></h1>
+          <p class="hero-desc">
+            Browse our full showroom &amp; parts warehouse like an e-commerce store — add vehicles, engines, doors, bumpers, or accessories to your order bag and finalize payment offline the exact way you prefer.
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary btn-lg" id="heroBrowseBtn">
+              <span>Browse Inventory</span>
+              <svg class="arrow-glide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            <button type="button" class="btn btn-glass btn-lg" id="heroCarsBtn">
+              <span>Shop Korean Cars</span>
+            </button>
+            <button type="button" class="btn btn-whatsapp btn-lg" id="heroWhatsappBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span>WhatsApp Desk</span>
+            </button>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong>500+</strong>
+              <span>Vehicles &amp; Parts Ready</span>
+            </div>
+            <div class="stat-item">
+              <strong>100%</strong>
+              <span>Inspection Verified</span>
+            </div>
+            <div class="stat-item">
+              <strong>0%</strong>
+              <span>Online Card Risk</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-showcase">
+          <span class="hero-tag">Featured Arrival • Ready for Inspection</span>
+          <img src="assets/img/hero-showroom.jpg" alt="2024 Hyundai Tucson NX4 Hybrid" class="hero-showcase-img" />
+          <div class="hero-showcase-overlay">
+            <div class="hero-showcase-meta">
+              <strong>2024 Hyundai Tucson NX4 Hybrid</strong>
+              <span id="heroFeaturedPrice">$26,800 • Direct Korea Import</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="heroInspectBtn">
+              <span>Inspect</span>
+              <svg class="arrow-glide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VEHICLE FITMENT FINDER BAR -->
+    <section class="fitment-section" aria-label="Find parts by vehicle">
+      <div class="container">
+        <form class="fitment-bar" id="fitmentForm">
+          <div class="fitment-head">
+            <h3>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              Find Compatible Vehicles &amp; OEM Parts
+            </h3>
+            <span>Filter by Korean Make, Model, Year, or Department</span>
+          </div>
+          <div class="fitment-grid">
+            <div class="fitment-field">
+              <label for="fitMake">Make / Brand</label>
+              <select id="fitMake">
+                <option value="all">All Korean Makes</option>
+                <option value="Hyundai">Hyundai</option>
+                <option value="Kia">Kia</option>
+                <option value="Genesis">Genesis</option>
+                <option value="Universal / Korean OEM">Universal / OEM</option>
+              </select>
+            </div>
+            <div class="fitment-field">
+              <label for="fitModel">Model Keyword</label>
+              <select id="fitModel">
+                <option value="">All Models</option>
+                <option value="Tucson">Hyundai Tucson</option>
+                <option value="Elantra">Hyundai Elantra / Avante</option>
+                <option value="Sonata">Hyundai Sonata</option>
+                <option value="Santa Fe">Hyundai Santa Fe</option>
+                <option value="Sportage">Kia Sportage</option>
+                <option value="Sorento">Kia Sorento</option>
+                <option value="Universe">Hyundai Universe Bus</option>
+                <option value="County">Hyundai County Bus</option>
+                <option value="Granbird">Kia Granbird Bus</option>
+                <option value="G80">Genesis G80</option>
+              </select>
+            </div>
+            <div class="fitment-field">
+              <label for="fitYear">Model Year</label>
+              <select id="fitYear">
+                <option value="">Any Year</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+                <option value="2021">2021</option>
+                <option value="2020">2020</option>
+              </select>
+            </div>
+            <div class="fitment-field">
+              <label for="fitCategory">Department</label>
+              <select id="fitCategory">
+                <option value="all">All Departments</option>
+                <option value="korean-cars">Korean Cars</option>
+                <option value="buses">Buses &amp; Coaches</option>
+                <option value="engines">Car Engines</option>
+                <option value="doors">Car Doors</option>
+                <option value="bumpers">Car Bumpers</option>
+                <option value="accessories">Car Accessories</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">
+              <span>Find Matches</span>
+              <svg class="arrow-glide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TRUST & FLEXIBLE PAYMENT STRIP -->
+    <section class="trust-strip" aria-label="Store guarantees">
+      <div class="container trust-grid">
+        <div class="trust-card">
+          <div class="trust-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <strong>No Online Payment Needed</strong>
+            <span>Reserve online, pay in person or by transfer</span>
+          </div>
+        </div>
+        <div class="trust-card">
+          <div class="trust-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div>
+            <strong>Compression-Tested Engines</strong>
+            <span>Every motor &amp; gearbox verified before sale</span>
+          </div>
+        </div>
+        <div class="trust-card">
+          <div class="trust-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          </div>
+          <div>
+            <strong>Nationwide &amp; Port Dispatch</strong>
+            <span>Waybill, flatbed &amp; workshop delivery</span>
+          </div>
+        </div>
+        <div class="trust-card">
+          <div class="trust-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <div>
+            <strong>Direct Parts Specialist</strong>
+            <span>Match exact OEM part numbers by VIN</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOP BY CATEGORY -->
+    <section class="section" id="categories">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Shop by Department</h2>
+            <p>Jump straight into Korean cars, commercial buses, engines, body panels, or upgrades.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="showAllCatBtn">View All Inventory</button>
+        </div>
+        <div class="category-grid" id="categoryGrid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN E-COMMERCE CATALOG -->
+    <section class="section" id="catalog" style="padding-top:0;">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Live Inventory Catalog</h2>
+            <p>Add single items or bulk fleet orders to your bag — no online checkout fee.</p>
+          </div>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="pill-row" id="categoryPills">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="filter-controls">
+            <div class="filter-group">
+              <select id="brandFilter" class="filter-select" aria-label="Filter by brand">
+                <option value="all">All Brands</option>
+              </select>
+              <select id="conditionFilter" class="filter-select" aria-label="Filter by condition">
+                <option value="all">All Conditions</option>
+              </select>
+              <select id="sortSelect" class="filter-select" aria-label="Sort products">
+                <option value="featured">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="year-desc">Newest Year First</option>
+              </select>
+              <button type="button" class="btn btn-soft btn-sm" id="resetFiltersBtn">Reset Filters</button>
+            </div>
+
+            <div class="results-meta">
+              <span id="resultsCount">Showing 18 items</span>
+              <div class="view-toggle" role="group" aria-label="Layout view">
+                <button type="button" class="view-btn active" id="gridViewBtn" title="Grid view" aria-label="Grid view">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </button>
+                <button type="button" class="view-btn" id="listViewBtn" title="List view" aria-label="List view">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW OFFLINE / CUSTOM PAYMENT WORKS -->
+    <section class="section section-alt" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>How Ordering &amp; Payment Works</h2>
+            <p>Full e-commerce convenience with 100% direct, offline payment arranged on your terms.</p>
+          </div>
+          <button type="button" class="btn btn-dark btn-sm" id="howOpenCartBtn">
+            <span>Open Order Bag</span>
+            <svg class="arrow-glide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3>Select Vehicles or Parts</h3>
+            <p>Browse Korean cars, buses, engines, doors, bumpers, and accessories. Add as many items as you need to your Order Bag.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3>Choose Your Payment Style</h3>
+            <p>No credit card form here. Pick WhatsApp Direct Deal, Showroom Inspection, Bank Proforma Invoice, Delivery COD, or Phone Callback.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3>Get Instant Order Ref</h3>
+            <p>Confirm your reservation to receive a unique Order Reference Code and printable proforma slip you can send straight to our desk.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">04</div>
+            <h3>Inspect, Pay &amp; Collect</h3>
+            <p>Verify the car or OEM part in person or via live video call, complete payment how we agree, and drive away or schedule dispatch.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BRAND LOGOS STRIP -->
+    <section class="brand-strip-section" aria-label="Supported Korean brands">
+      <div class="container">
+        <p class="brand-strip-label">Direct Korean Manufacturers &amp; Genuine OEM Supply</p>
+        <div class="brand-strip-row">
+          <button type="button" class="brand-chip" data-brand-jump="Hyundai">HYUNDAI</button>
+          <button type="button" class="brand-chip" data-brand-jump="Kia">KIA MOTORS</button>
+          <button type="button" class="brand-chip" data-brand-jump="Genesis">GENESIS</button>
+          <button type="button" class="brand-chip" data-brand-jump="Hyundai">HYUNDAI MOBIS</button>
+          <button type="button" class="brand-chip" data-brand-jump="all">COMMERCIAL BUSES</button>
+          <button type="button" class="brand-chip" data-brand-jump="Universal / Korean OEM">KOREAN OEM PARTS</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER & MECHANIC TESTIMONIALS -->
+    <section class="section" id="testimonials">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Trusted by Fleet Owners, Mechanics &amp; Private Buyers</h2>
+            <p>Real feedback from customers who inspected and finalized their orders offline with KWANT ENTERPRISES.</p>
+          </div>
+          <a href="contact.html" class="btn btn-outline btn-sm">Book Your Inspection</a>
+        </div>
+        <div class="testimonials-grid">
+          <article class="testimonial-card reveal">
+            <div class="stars-row" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p class="testimonial-quote">"Reserved a compression-tested G4FJ 1.6T engine online, brought my mechanic to their yard the next morning, verified the stamp, and paid by bank transfer on the spot. Runs like brand new."</p>
+            <div class="testimonial-author">
+              <div class="author-avatar">KM</div>
+              <div>
+                <strong>Kwame Mensah</strong>
+                <span>Auto Workshop Owner • Hyundai &amp; Kia Specialist</span>
+              </div>
+            </div>
+          </article>
+          <article class="testimonial-card reveal">
+            <div class="stars-row" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p class="testimonial-quote">"We bought two Hyundai County 29-seater buses for our school shuttle fleet. The proforma invoice and WhatsApp inspection video made approval easy with zero online card risk."</p>
+            <div class="testimonial-author">
+              <div class="author-avatar">AB</div>
+              <div>
+                <strong>Abena Boateng</strong>
+                <span>Operations Director • Commercial Fleet Buyer</span>
+              </div>
+            </div>
+          </article>
+          <article class="testimonial-card reveal">
+            <div class="stars-row" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p class="testimonial-quote">"Matched my exact 2022 Kia Sportage front bumper and OEM driver door using my VIN in 20 minutes on WhatsApp. Waybill delivery arrived safely the very next day."</p>
+            <div class="testimonial-author">
+              <div class="author-avatar">DO</div>
+              <div>
+                <strong>Daniel Osei</strong>
+                <span>Body Shop Manager • Verified Repeat Buyer</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOM PART / VEHICLE SOURCING -->
+    <section class="section" id="custom-sourcing">
+      <div class="container">
+        <div class="sourcing-box">
+          <div>
+            <span class="hero-eyebrow" style="margin-bottom:0.8rem;">Can't Find an Exact Part or Model?</span>
+            <h2>Request Any Korean Car, Bus or OEM Part</h2>
+            <p>Send us your vehicle model, year, VIN/chassis number, or engine code. Our Korea &amp; local warehouse team will locate it and quote you directly.</p>
+            <ul class="sourcing-perks">
+              <li>&#10003; All Hyundai, Kia, Genesis &amp; SsangYong models</li>
+              <li>&#10003; 15-seater to 50-seater buses &amp; heavy commercial parts</li>
+              <li>&#10003; Complete half-cuts, engines, gearboxes, doors &amp; bumpers</li>
+              <li>&#10003; Wholesale body-shop &amp; mechanic discounts available</li>
+            </ul>
+          </div>
+
+          <form class="sourcing-form" id="sourcingForm">
+            <div class="form-field">
+              <label for="reqName">Your Name *</label>
+              <input type="text" id="reqName" required placeholder="e.g. Kwame Mensah" />
+            </div>
+            <div class="form-field">
+              <label for="reqPhone">Phone / WhatsApp *</label>
+              <input type="tel" id="reqPhone" required placeholder="+233 24 000 0000" />
+            </div>
+            <div class="form-field">
+              <label for="reqCategory">Department</label>
+              <select id="reqCategory">
+                <option value="Korean Car">Korean Car</option>
+                <option value="Bus / Coach">Bus / Commercial Vehicle</option>
+                <option value="Car Engine / Gearbox">Car Engine / Gearbox</option>
+                <option value="Car Door / Body Panel">Car Door / Body Panel</option>
+                <option value="Car Bumper / Grille">Car Bumper / Grille</option>
+                <option value="Car Accessories">Car Accessories</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="reqVehicle">Vehicle Model &amp; Year *</label>
+              <input type="text" id="reqVehicle" required placeholder="e.g. 2019 Hyundai Sonata" />
+            </div>
+            <div class="form-field full">
+              <label for="reqDetails">Part Name, VIN / Engine Code &amp; Quantity *</label>
+              <textarea id="reqDetails" rows="3" required placeholder="Describe the exact car, bus, engine code, door side, or bumper needed..."></textarea>
+            </div>
+            <div class="form-field full" style="display:flex;flex-direction:row;gap:0.75rem;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary" style="flex:1;">
+                <span>Submit Part Request</span>
+                <svg class="arrow-glide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+              <button type="button" class="btn btn-whatsapp" id="sourcingWhatsappBtn">
+                <span>Send via WhatsApp</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand-logo" style="margin-bottom:0.85rem;">
+            <div class="brand-mark">KW</div>
+            <div class="brand-text">
+              <strong id="footerBrandName">KWANT</strong>
+              <span id="footerBrandSub">ENTERPRISES</span>
+            </div>
+          </div>
+          <p style="font-size:0.88rem;color:#94a3b8;margin:0 0 1rem;">
+            Trusted supplier of direct Korean vehicles, commercial buses, compression-tested engines, genuine doors, bumpers, and automotive accessories.
+          </p>
+          <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-whatsapp btn-sm" id="footerWhatsappBtn">WhatsApp Us</button>
+            <a id="footerCallBtn" href="tel:+233240000000" class="btn btn-glass btn-sm">Call Sales</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Inventory</h4>
+          <ul class="footer-links">
+            <li><button type="button" data-footer-cat="korean-cars">Korean Cars</button></li>
+            <li><button type="button" data-footer-cat="buses">Buses &amp; Coaches</button></li>
+            <li><button type="button" data-footer-cat="engines">Car Engines</button></li>
+            <li><button type="button" data-footer-cat="doors">Car Doors &amp; Panels</button></li>
+            <li><button type="button" data-footer-cat="bumpers">Car Bumpers</button></li>
+            <li><button type="button" data-footer-cat="accessories">Car Accessories</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Company &amp; Tools</h4>
+          <ul class="footer-links">
+            <li><a href="inventory.html">Full Inventory Catalog</a></li>
+            <li><a href="about.html">About KWANT ENTERPRISES</a></li>
+            <li><a href="services.html">Services &amp; Offline Payment</a></li>
+            <li><a href="contact.html">Contact &amp; Book Inspection</a></li>
+            <li><button type="button" id="footerCartBtn">Open Order Bag</button></li>
+            <li><button type="button" id="footerWishlistBtn">Saved Items</button></li>
+            <li><button type="button" id="footerCompareBtn">Compare Vehicles &amp; Parts</button></li>
+            <li><button type="button" id="footerOrdersBtn">My Reservations (KW-)</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Showroom &amp; Parts Yard</h4>
+          <ul class="footer-links">
+            <li id="footerAddress">Plot 42 Motorway Industrial Hub, Auto District</li>
+            <li id="footerHours">Mon – Sat: 8:00 AM – 6:30 PM</li>
+            <li><a id="footerPhone" href="tel:+233240000000">+233 24 000 0000</a></li>
+            <li><a id="footerEmail" href="mailto:sales@kwantenterprises.example">sales@kwantenterprises.example</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <span id="footerYear"></span> <span id="footerCopyBrand">KWANT ENTERPRISES</span>. All rights reserved.</span>
+        <span>Offline Order Reservation • Zero Online Card Charges</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BACKDROP -->
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- ORDER CART DRAWER -->
+  <aside class="drawer" id="cartDrawer" aria-label="Order bag">
+    <div class="drawer-header">
+      <h3>Your Order Bag (<span id="drawerCartCount">0</span>)</h3>
+      <button type="button" class="btn-icon" data-close-all aria-label="Close order bag">&times;</button>
+    </div>
+    <div class="drawer-body" id="cartDrawerBody"></div>
+    <div class="drawer-footer">
+      <div class="no-online-pill">
+        &#128274; No online payment required. Submit your bag to arrange payment via WhatsApp, showroom visit, bank transfer, or delivery.
+      </div>
+      <div class="summary-line">
+        <span>Estimated Subtotal</span>
+        <strong id="cartSubtotal">$0</strong>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="proceedArrangementBtn">
+        <span>Arrange Payment &amp; Reserve</span>
+        <svg class="arrow-glide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:0.55rem;">
+        <button type="button" class="btn btn-whatsapp btn-sm" id="cartQuickWhatsappBtn">Send Bag on WhatsApp</button>
+        <button type="button" class="btn btn-soft btn-sm" id="clearCartBtn">Clear</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- WISHLIST DRAWER -->
+  <aside class="drawer" id="wishlistDrawer" aria-label="Saved items">
+    <div class="drawer-header">
+      <h3>Saved Items (<span id="drawerWishlistCount">0</span>)</h3>
+      <button type="button" class="btn-icon" data-close-all aria-label="Close saved items">&times;</button>
+    </div>
+    <div class="drawer-body" id="wishlistDrawerBody"></div>
+    <div class="drawer-footer">
+      <button type="button" class="btn btn-dark btn-block" id="moveAllWishlistBtn">Move All to Order Bag</button>
+      <button type="button" class="btn btn-soft btn-sm btn-block" id="clearWishlistBtn">Clear Saved List</button>
+    </div>
+  </aside>
+
+  <!-- QUICK VIEW MODAL -->
+  <div class="modal" id="quickViewModal" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="qvTitle">Product Details</h3>
+        <button type="button" class="btn-icon" data-close-all aria-label="Close details">&times;</button>
+      </div>
+      <div class="modal-body" id="quickViewBody"></div>
+    </div>
+  </div>
+
+  <!-- COMPARE MODAL -->
+  <div class="modal" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="compareTitle">Compare Vehicles &amp; Parts</h3>
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+          <button type="button" class="btn btn-soft btn-sm" id="clearCompareBtn">Clear All</button>
+          <button type="button" class="btn-icon" data-close-all aria-label="Close compare">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" id="compareBody"></div>
+    </div>
+  </div>
+
+  <!-- OFFLINE PAYMENT ARRANGEMENT MODAL (NO ONLINE PAYMENT) -->
+  <div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="checkoutTitle">Arrange Your Order &amp; Payment</h3>
+        <button type="button" class="btn-icon" data-close-all aria-label="Close checkout">&times;</button>
+      </div>
+      <div class="modal-body" id="checkoutBody"></div>
+    </div>
+  </div>
+
+  <!-- ORDER HISTORY / RESERVATION LOOKUP MODAL -->
+  <div class="modal" id="ordersModal" role="dialog" aria-modal="true" aria-labelledby="ordersTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="ordersTitle">My Saved Reservations (KW-)</h3>
+        <button type="button" class="btn-icon" data-close-all aria-label="Close reservations">&times;</button>
+      </div>
+      <div class="modal-body" id="ordersBody"></div>
+    </div>
+  </div>
+
+  <!-- IMAGE ZOOM LIGHTBOX -->
+  <div class="lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-label="Zoomed product photo">
+    <div class="lightbox-inner">
+      <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="Close zoom">&times;</button>
+      <img src="" alt="" class="lightbox-img" id="lightboxImg" />
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+  <!-- FLOATING ACTION BUTTONS -->
+  <div class="floating-stack">
+    <button type="button" class="fab-top" id="backToTopBtn" aria-label="Back to top" title="Back to top">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m18 15-6-6-6 6"/></svg>
+    </button>
+    <button type="button" class="fab-whatsapp" id="fabWhatsappBtn" aria-label="Chat on WhatsApp">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <span>WhatsApp Desk</span>
+    </button>
+  </div>
+
+  <!-- PRINTABLE PROFORMA SLIP (ONLY VISIBLE WHEN PRINTING) -->
+  <section id="printableProforma" class="printable-proforma" aria-hidden="true"></section>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

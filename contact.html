@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact &amp; Book Inspection | KWANT ENTERPRISES</title>
+  <meta name="description" content="Contact KWANT ENTERPRISES to book a showroom inspection, request any Korean car, bus, engine, door, or bumper, or arrange offline payment." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="contact">
+  <div id="sharedHeader"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Contact &amp; Showroom</span></div>
+        <h1>Contact KWANT ENTERPRISES</h1>
+        <p>Reach our sales desk directly on WhatsApp or phone, book an in-person yard inspection, or submit a custom VIN/part sourcing request.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="info-grid-3" style="margin-bottom:2.2rem;">
+          <div class="info-card">
+            <span class="badge badge-accent">Fastest Response</span>
+            <h3>WhatsApp Sales Desk</h3>
+            <p style="margin-bottom:1rem;">Send photos of your needed door, bumper, engine stamp, or order reference for instant pricing.</p>
+            <button type="button" class="btn btn-whatsapp btn-sm" id="contactWhatsappCardBtn">Chat on WhatsApp</button>
+          </div>
+          <div class="info-card">
+            <span class="badge badge-dark">Direct Line</span>
+            <h3>Phone &amp; Email</h3>
+            <p style="margin-bottom:1rem;">Speak directly with a Korean vehicle &amp; OEM parts specialist during showroom hours.</p>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <a href="tel:+233240000000" class="btn btn-dark btn-sm">Call Sales</a>
+              <a href="mailto:sales@kwantenterprises.example" class="btn btn-outline btn-sm">Email Desk</a>
+            </div>
+          </div>
+          <div class="info-card">
+            <span class="badge badge-dark">Showroom &amp; Yard</span>
+            <h3>Visit In Person</h3>
+            <p>Plot 42 Motorway Industrial Hub, Auto District.<br/><strong>Mon – Sat:</strong> 8:00 AM – 6:30 PM</p>
+          </div>
+        </div>
+
+        <div class="info-grid-2">
+          <!-- Showroom Visit Booking -->
+          <div class="contact-form-card">
+            <h3>Book a Showroom / Yard Inspection</h3>
+            <p style="color:var(--text-muted);font-size:0.88rem;margin:0;">Schedule a time to inspect any Korean car, bus, or engine with your mechanic before paying.</p>
+            <form class="light-form" id="visitForm">
+              <div class="form-field">
+                <label for="visName">Full Name *</label>
+                <input type="text" id="visName" required placeholder="e.g. Samuel Boateng" />
+              </div>
+              <div class="form-field">
+                <label for="visPhone">Phone / WhatsApp *</label>
+                <input type="tel" id="visPhone" required placeholder="+233 24 000 0000" />
+              </div>
+              <div class="form-field">
+                <label for="visDate">Preferred Day &amp; Time *</label>
+                <input type="text" id="visDate" required placeholder="e.g. Friday 10:30 AM" />
+              </div>
+              <div class="form-field">
+                <label for="visInterest">Primary Interest</label>
+                <select id="visInterest">
+                  <option value="Korean Cars">Korean Cars (Hyundai / Kia / Genesis)</option>
+                  <option value="Buses & Coaches">Buses &amp; Commercial Coaches</option>
+                  <option value="Car Engines">Tested Car Engines</option>
+                  <option value="Doors & Bumpers">OEM Doors &amp; Bumpers</option>
+                  <option value="Car Accessories">Car Accessories</option>
+                </select>
+              </div>
+              <div class="form-field full">
+                <label for="visNotes">Vehicle / Part SKU or Notes</label>
+                <textarea id="visNotes" rows="3" placeholder="Tell us which model or part you'd like ready for inspection..."></textarea>
+              </div>
+              <div class="form-field full">
+                <button type="submit" class="btn btn-primary btn-block">
+                  <span>Prepare Inspection Booking</span>
+                  <svg class="arrow-glide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Custom Part / VIN Sourcing -->
+          <div class="contact-form-card" id="custom-sourcing">
+            <h3>Custom Part / Vehicle Sourcing</h3>
+            <p style="color:var(--text-muted);font-size:0.88rem;margin:0;">Looking for a specific OEM door, bumper, engine code, or Korean model? Send your VIN or details.</p>
+            <form class="light-form" id="sourcingForm">
+              <div class="form-field">
+                <label for="reqName">Your Name *</label>
+                <input type="text" id="reqName" required placeholder="e.g. Kwame Mensah" />
+              </div>
+              <div class="form-field">
+                <label for="reqPhone">Phone / WhatsApp *</label>
+                <input type="tel" id="reqPhone" required placeholder="+233 24 000 0000" />
+              </div>
+              <div class="form-field">
+                <label for="reqCategory">Department</label>
+                <select id="reqCategory">
+                  <option value="Korean Car">Korean Car</option>
+                  <option value="Bus / Coach">Bus / Commercial Vehicle</option>
+                  <option value="Car Engine / Gearbox">Car Engine / Gearbox</option>
+                  <option value="Car Door / Body Panel">Car Door / Body Panel</option>
+                  <option value="Car Bumper / Grille">Car Bumper / Grille</option>
+                  <option value="Car Accessories">Car Accessories</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="reqVehicle">Vehicle Model &amp; Year *</label>
+                <input type="text" id="reqVehicle" required placeholder="e.g. 2020 Kia K5" />
+              </div>
+              <div class="form-field full">
+                <label for="reqDetails">Part Name, VIN / Engine Code &amp; Quantity *</label>
+                <textarea id="reqDetails" rows="3" required placeholder="Describe the exact vehicle, engine code, door side, or bumper needed..."></textarea>
+              </div>
+              <div class="form-field full" style="display:flex;flex-direction:row;gap:0.65rem;flex-wrap:wrap;">
+                <button type="submit" class="btn btn-dark" style="flex:1;">
+                  <span>Prepare Part Request</span>
+                  <svg class="arrow-glide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+                <button type="button" class="btn btn-whatsapp" id="sourcingWhatsappBtn">WhatsApp Direct</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <!-- EMBEDDED SHOWROOM & PARTS YARD MAP -->
+        <div class="map-card reveal">
+          <div class="map-card-head">
+            <div>
+              <h3>KWANT ENTERPRISES Showroom &amp; Parts Yard Location</h3>
+              <span style="font-size:0.86rem;color:var(--text-muted);">Plot 42 Motorway Industrial Hub, Auto District • Mon – Sat: 8:00 AM – 6:30 PM</span>
+            </div>
+            <a href="https://www.google.com/maps/search/?api=1&query=Accra+Motorway+Industrial+Area" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-sm">Open in Google Maps</a>
+          </div>
+          <iframe
+            class="map-frame"
+            title="KWANT ENTERPRISES Showroom Map"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=-0.2200%2C5.5900%2C-0.0800%2C5.6700&amp;layer=mapnik&amp;marker=5.6300%2C-0.1500">
+          </iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="sharedFooter"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
