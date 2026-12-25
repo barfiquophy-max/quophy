@@ -12,7 +12,8 @@
     wishlist: "kauto_wishlist_v1",
     compare: "kauto_compare_v1",
     currency: "kauto_currency_v1",
-    orders: "kauto_orders_v1"
+    orders: "kauto_orders_v1",
+    theme: "kauto_theme_v1"
   };
 
   const state = {
@@ -535,7 +536,10 @@
     document.getElementById("quickViewBody").innerHTML = `
       <div class="qv-grid">
         <div>
-          <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" class="qv-img" />
+          <div class="zoom-trigger-wrap" data-zoom-src="${escapeHTML(p.image)}" data-zoom-title="${escapeHTML(p.name)}">
+            <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" class="qv-img" />
+            <span class="zoom-hint-badge">&#128269; Click to Zoom</span>
+          </div>
           <div style="margin-top:0.85rem;padding:0.75rem;background:#f8fafc;border:1px solid var(--border);border-radius:10px;font-size:0.82rem;">
             <strong>Fitment / Usage:</strong> ${escapeHTML(p.compatibleModels)}
           </div>
@@ -870,7 +874,10 @@
     mount.innerHTML = `
       <div class="pdp-grid">
         <div class="pdp-gallery">
-          <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" class="pdp-main-img" />
+          <div class="zoom-trigger-wrap" data-zoom-src="${escapeHTML(p.image)}" data-zoom-title="${escapeHTML(p.name)}">
+            <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" class="pdp-main-img" />
+            <span class="zoom-hint-badge">&#128269; Click to Zoom</span>
+          </div>
           <div class="pdp-fitment-bar">
             <strong>Fitment &amp; Compatibility:</strong> ${escapeHTML(p.compatibleModels)}
           </div>
@@ -1260,6 +1267,69 @@
       });
     });
 
+    // Dark / Light Mode Toggle
+    on("themeToggleBtn", "click", () => {
+      const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    // My Saved Reservations (KW-) Modal
+    on("openOrdersBtn", "click", () => openOrdersModal(""));
+    on("footerOrdersBtn", "click", () => openOrdersModal(""));
+
+    // Image Zoom Lightbox close controls
+    on("lightboxCloseBtn", "click", closeLightbox);
+    const lb = document.getElementById("imageLightbox");
+    if (lb) {
+      lb.addEventListener("click", (e) => {
+        if (e.target === lb) closeLightbox();
+      });
+    }
+
+    // Vehicle Fitment Finder Form (index.html)
+    const fitForm = document.getElementById("fitmentForm");
+    if (fitForm) {
+      fitForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const make = document.getElementById("fitMake").value;
+        const model = document.getElementById("fitModel").value;
+        const year = document.getElementById("fitYear").value;
+        const cat = document.getElementById("fitCategory").value;
+
+        state.brand = make;
+        state.category = cat;
+        state.search = [model, year].filter(Boolean).join(" ");
+
+        const bf = document.getElementById("brandFilter");
+        if (bf) bf.value = make;
+        const si = document.getElementById("searchInput");
+        const sc = document.getElementById("searchClearBtn");
+        if (si) si.value = state.search;
+        if (sc) sc.classList.toggle("visible", Boolean(state.search));
+
+        renderNavigationAndCategories();
+        renderProducts();
+        const catEl = document.getElementById("catalog");
+        if (catEl) catEl.scrollIntoView({ behavior: "smooth" });
+        showToast("Showing matching vehicles & parts");
+      });
+    }
+
+    // Brand Logos Strip jump
+    document.querySelectorAll("[data-brand-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const b = btn.getAttribute("data-brand-jump");
+        state.brand = b;
+        state.category = "all";
+        const bf = document.getElementById("brandFilter");
+        if (bf) bf.value = b;
+        renderNavigationAndCategories();
+        renderProducts();
+        const catEl = document.getElementById("catalog");
+        if (catEl) catEl.scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
     // Brand logo smooth scroll only on home page
     const brandBtn = document.getElementById("brandLogoBtn");
     if (brandBtn && brandBtn.getAttribute("href") === "#top") {
@@ -1284,7 +1354,10 @@
     // Backdrop & Escape key
     document.getElementById("backdrop").addEventListener("click", closeAllOverlays);
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeAllOverlays();
+      if (e.key === "Escape") {
+        closeLightbox();
+        closeAllOverlays();
+      }
     });
 
     // Global delegated clicks
@@ -1363,6 +1436,12 @@
         return;
       }
 
+      const zoomWrap = e.target.closest("[data-zoom-src]");
+      if (zoomWrap) {
+        openLightbox(zoomWrap.getAttribute("data-zoom-src"), zoomWrap.getAttribute("data-zoom-title") || "");
+        return;
+      }
+
       const remBtn = e.target.closest("[data-remove-cart]");
       if (remBtn) {
         removeFromCart(remBtn.getAttribute("data-remove-cart"));
@@ -1370,8 +1449,170 @@
     });
   }
 
+  /* -------------------- UPGRADE FEATURES -------------------- */
+  function applyTheme(theme) {
+    const t = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+    saveJSON(STORAGE_KEYS.theme, t);
+    const btn = document.getElementById("themeToggleBtn");
+    if (btn) {
+      btn.innerHTML = t === "dark" ? "&#9728; Light" : "&#9790; Dark";
+    }
+  }
+
+  function openLightbox(src, title) {
+    const lb = document.getElementById("imageLightbox");
+    const img = document.getElementById("lightboxImg");
+    const cap = document.getElementById("lightboxCaption");
+    if (!lb || !img) return;
+    img.src = src;
+    img.alt = title;
+    if (cap) cap.textContent = title;
+    lb.classList.add("open");
+  }
+
+  function closeLightbox() {
+    const lb = document.getElementById("imageLightbox");
+    if (lb) lb.classList.remove("open");
+  }
+
+  function openOrdersModal(filterQuery) {
+    const body = document.getElementById("ordersBody");
+    if (!body) return;
+    const allOrders = loadJSON(STORAGE_KEYS.orders, []);
+    const q = (filterQuery || "").trim().toLowerCase();
+    const filtered = q
+      ? allOrders.filter(
+          (o) =>
+            (o.refCode || "").toLowerCase().includes(q) ||
+            (o.customer && (o.customer.name || "").toLowerCase().includes(q)) ||
+            (o.customer && (o.customer.phone || "").toLowerCase().includes(q))
+        )
+      : allOrders;
+
+    const listHTML = filtered.length
+      ? filtered
+          .map((o, idx) => {
+            const itemsDesc = (o.items || [])
+              .map((it) => {
+                const p = getProduct(it.id);
+                return p ? `${escapeHTML(p.name)} ×${it.qty}` : `${escapeHTML(it.id)} ×${it.qty}`;
+              })
+              .join(", ");
+            const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString() : "";
+            return `
+              <div class="order-history-card">
+                <div class="order-history-top">
+                  <span class="order-history-ref">${escapeHTML(o.refCode)}</span>
+                  <span class="badge badge-dark">${escapeHTML(o.paymentMethod || "Offline Arrangement")}</span>
+                </div>
+                <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:0.45rem;">
+                  <strong>${escapeHTML((o.customer && o.customer.name) || "Customer")}</strong> • ${escapeHTML((o.customer && o.customer.phone) || "")} • ${escapeHTML(dateStr)}
+                </div>
+                <div style="font-size:0.84rem;margin-bottom:0.7rem;">${itemsDesc}</div>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" data-reprint-order="${idx}">Reprint Proforma</button>
+                  <button type="button" class="btn btn-whatsapp btn-sm" data-wa-order="${idx}">Send on WhatsApp</button>
+                </div>
+              </div>`;
+          })
+          .join("")
+      : `<div class="empty-state" style="border:none;">
+           <p style="font-weight:700;margin:0 0 0.35rem;">${q ? "No matching reservations found" : "No saved reservations yet"}</p>
+           <p style="color:var(--text-muted);font-size:0.86rem;margin:0;">Once you reserve items through your Order Bag, your KW- reference slips appear here for instant reprinting or WhatsApp follow-up.</p>
+         </div>`;
+
+    body.innerHTML = `
+      <div class="order-lookup-row">
+        <input type="search" id="orderLookupInput" placeholder="Search by KW- reference, name, or phone..." value="${escapeHTML(filterQuery || "")}" />
+        <button type="button" class="btn btn-dark btn-sm" id="orderLookupBtn">Lookup</button>
+      </div>
+      <div class="orders-list">${listHTML}</div>`;
+
+    openOverlay("ordersModal");
+
+    const lookupInput = document.getElementById("orderLookupInput");
+    const runLookup = () => openOrdersModal(lookupInput ? lookupInput.value : "");
+    const lookupBtn = document.getElementById("orderLookupBtn");
+    if (lookupBtn) lookupBtn.addEventListener("click", runLookup);
+    if (lookupInput) {
+      lookupInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          runLookup();
+        }
+      });
+    }
+
+    body.querySelectorAll("[data-reprint-order]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const order = filtered[Number(btn.getAttribute("data-reprint-order"))];
+        if (!order) return;
+        renderPrintableProforma(order.refCode, order.items || [], order.customer || { name: "Customer", phone: "" }, order.paymentMethod || "Offline Arrangement");
+        window.print();
+      });
+    });
+
+    body.querySelectorAll("[data-wa-order]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const order = filtered[Number(btn.getAttribute("data-wa-order"))];
+        if (!order) return;
+        const txt = buildOrderText(order.refCode, order.items || [], order.customer || null, order.paymentMethod || "Offline Arrangement");
+        openWhatsApp(txt);
+      });
+    });
+  }
+
+  function initPromoCountdown() {
+    const dEl = document.getElementById("cdDays");
+    if (!dEl) return;
+    const hEl = document.getElementById("cdHours");
+    const mEl = document.getElementById("cdMins");
+    const sEl = document.getElementById("cdSecs");
+    let remaining = 3 * 86400 + 14 * 3600 + 42 * 60 + 19;
+    const tick = () => {
+      const d = Math.floor(remaining / 86400);
+      const h = Math.floor((remaining % 86400) / 3600);
+      const m = Math.floor((remaining % 3600) / 60);
+      const s = remaining % 60;
+      dEl.textContent = `${String(d).padStart(2, "0")}d`;
+      hEl.textContent = `${String(h).padStart(2, "0")}h`;
+      mEl.textContent = `${String(m).padStart(2, "0")}m`;
+      sEl.textContent = `${String(s).padStart(2, "0")}s`;
+      if (remaining > 0) remaining -= 1;
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  function initScrollReveal() {
+    const targets = document.querySelectorAll(".reveal, .step-card, .info-card");
+    if (!targets.length || !("IntersectionObserver" in window)) {
+      targets.forEach((el) => el.classList.add("in-view"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    targets.forEach((el) => {
+      el.classList.add("reveal");
+      io.observe(el);
+    });
+  }
+
   /* -------------------- INIT -------------------- */
   function init() {
+    const savedTheme = loadJSON(STORAGE_KEYS.theme, "light");
+    applyTheme(savedTheme);
+
     const params = new URLSearchParams(window.location.search);
     const urlCat = params.get("cat");
     const urlQ = params.get("q");
@@ -1393,6 +1634,8 @@
     renderProductDetailPage();
     updateHeaderCounts();
     bindEvents();
+    initPromoCountdown();
+    initScrollReveal();
   }
 
   document.addEventListener("DOMContentLoaded", init);

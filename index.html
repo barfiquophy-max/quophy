@@ -11,6 +11,26 @@
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
+  <!-- NEW KOREA CONTAINER ARRIVAL PROMO BANNER -->
+  <div class="promo-banner" id="promoBanner">
+    <div class="container promo-banner-inner">
+      <div class="promo-left">
+        <span class="promo-tag">New Arrival</span>
+        <span>Fresh Busan Korea Container Just Landed — 2024 Tucson, County Buses, G4FJ Engines &amp; OEM Doors Ready!</span>
+      </div>
+      <div class="promo-right">
+        <span class="countdown-group" aria-label="Container arrival offer countdown">
+          <span>Batch Deals End:</span>
+          <span class="countdown-box" id="cdDays">03d</span>
+          <span class="countdown-box" id="cdHours">14h</span>
+          <span class="countdown-box" id="cdMins">42m</span>
+          <span class="countdown-box" id="cdSecs">19s</span>
+        </span>
+        <a href="inventory.html" class="btn btn-glass btn-sm" style="padding:0.28rem 0.72rem;font-size:0.74rem;">Shop Arrivals</a>
+      </div>
+    </div>
+  </div>
+
   <!-- TOP UTILITY BAR -->
   <div class="top-bar">
     <div class="container top-bar-inner">
@@ -19,7 +39,8 @@
         <a id="topPhoneLink" href="tel:+233240000000" class="top-pill">Call: <span id="topPhoneText">+233 24 000 0000</span></a>
       </div>
       <div class="top-bar-right">
-        <span class="top-pill">No Online Card Needed • Flexible Offline Payment</span>
+        <button type="button" class="theme-toggle-btn" id="openOrdersBtn" title="Look up past KW- reservations">My Orders</button>
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark or light mode">&#9790; Dark</button>
         <label for="currencySelect" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Currency</label>
         <select id="currencySelect" class="currency-select" aria-label="Select display currency">
           <option value="USD">USD ($)</option>
@@ -138,6 +159,76 @@
             </button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- VEHICLE FITMENT FINDER BAR -->
+    <section class="fitment-section" aria-label="Find parts by vehicle">
+      <div class="container">
+        <form class="fitment-bar" id="fitmentForm">
+          <div class="fitment-head">
+            <h3>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              Find Compatible Vehicles &amp; OEM Parts
+            </h3>
+            <span>Filter by Korean Make, Model, Year, or Department</span>
+          </div>
+          <div class="fitment-grid">
+            <div class="fitment-field">
+              <label for="fitMake">Make / Brand</label>
+              <select id="fitMake">
+                <option value="all">All Korean Makes</option>
+                <option value="Hyundai">Hyundai</option>
+                <option value="Kia">Kia</option>
+                <option value="Genesis">Genesis</option>
+                <option value="Universal / Korean OEM">Universal / OEM</option>
+              </select>
+            </div>
+            <div class="fitment-field">
+              <label for="fitModel">Model Keyword</label>
+              <select id="fitModel">
+                <option value="">All Models</option>
+                <option value="Tucson">Hyundai Tucson</option>
+                <option value="Elantra">Hyundai Elantra / Avante</option>
+                <option value="Sonata">Hyundai Sonata</option>
+                <option value="Santa Fe">Hyundai Santa Fe</option>
+                <option value="Sportage">Kia Sportage</option>
+                <option value="Sorento">Kia Sorento</option>
+                <option value="Universe">Hyundai Universe Bus</option>
+                <option value="County">Hyundai County Bus</option>
+                <option value="Granbird">Kia Granbird Bus</option>
+                <option value="G80">Genesis G80</option>
+              </select>
+            </div>
+            <div class="fitment-field">
+              <label for="fitYear">Model Year</label>
+              <select id="fitYear">
+                <option value="">Any Year</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+                <option value="2021">2021</option>
+                <option value="2020">2020</option>
+              </select>
+            </div>
+            <div class="fitment-field">
+              <label for="fitCategory">Department</label>
+              <select id="fitCategory">
+                <option value="all">All Departments</option>
+                <option value="korean-cars">Korean Cars</option>
+                <option value="buses">Buses &amp; Coaches</option>
+                <option value="engines">Car Engines</option>
+                <option value="doors">Car Doors</option>
+                <option value="bumpers">Car Bumpers</option>
+                <option value="accessories">Car Accessories</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">
+              <span>Find Matches</span>
+              <svg class="arrow-glide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+        </form>
       </div>
     </section>
 
@@ -290,6 +381,69 @@
       </div>
     </section>
 
+    <!-- BRAND LOGOS STRIP -->
+    <section class="brand-strip-section" aria-label="Supported Korean brands">
+      <div class="container">
+        <p class="brand-strip-label">Direct Korean Manufacturers &amp; Genuine OEM Supply</p>
+        <div class="brand-strip-row">
+          <button type="button" class="brand-chip" data-brand-jump="Hyundai">HYUNDAI</button>
+          <button type="button" class="brand-chip" data-brand-jump="Kia">KIA MOTORS</button>
+          <button type="button" class="brand-chip" data-brand-jump="Genesis">GENESIS</button>
+          <button type="button" class="brand-chip" data-brand-jump="Hyundai">HYUNDAI MOBIS</button>
+          <button type="button" class="brand-chip" data-brand-jump="all">COMMERCIAL BUSES</button>
+          <button type="button" class="brand-chip" data-brand-jump="Universal / Korean OEM">KOREAN OEM PARTS</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER & MECHANIC TESTIMONIALS -->
+    <section class="section" id="testimonials">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Trusted by Fleet Owners, Mechanics &amp; Private Buyers</h2>
+            <p>Real feedback from customers who inspected and finalized their orders offline with KWANT ENTERPRISES.</p>
+          </div>
+          <a href="contact.html" class="btn btn-outline btn-sm">Book Your Inspection</a>
+        </div>
+        <div class="testimonials-grid">
+          <article class="testimonial-card reveal">
+            <div class="stars-row" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p class="testimonial-quote">"Reserved a compression-tested G4FJ 1.6T engine online, brought my mechanic to their yard the next morning, verified the stamp, and paid by bank transfer on the spot. Runs like brand new."</p>
+            <div class="testimonial-author">
+              <div class="author-avatar">KM</div>
+              <div>
+                <strong>Kwame Mensah</strong>
+                <span>Auto Workshop Owner • Hyundai &amp; Kia Specialist</span>
+              </div>
+            </div>
+          </article>
+          <article class="testimonial-card reveal">
+            <div class="stars-row" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p class="testimonial-quote">"We bought two Hyundai County 29-seater buses for our school shuttle fleet. The proforma invoice and WhatsApp inspection video made approval easy with zero online card risk."</p>
+            <div class="testimonial-author">
+              <div class="author-avatar">AB</div>
+              <div>
+                <strong>Abena Boateng</strong>
+                <span>Operations Director • Commercial Fleet Buyer</span>
+              </div>
+            </div>
+          </article>
+          <article class="testimonial-card reveal">
+            <div class="stars-row" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p class="testimonial-quote">"Matched my exact 2022 Kia Sportage front bumper and OEM driver door using my VIN in 20 minutes on WhatsApp. Waybill delivery arrived safely the very next day."</p>
+            <div class="testimonial-author">
+              <div class="author-avatar">DO</div>
+              <div>
+                <strong>Daniel Osei</strong>
+                <span>Body Shop Manager • Verified Repeat Buyer</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- CUSTOM PART / VEHICLE SOURCING -->
     <section class="section" id="custom-sourcing">
       <div class="container">
@@ -392,6 +546,7 @@
             <li><button type="button" id="footerCartBtn">Open Order Bag</button></li>
             <li><button type="button" id="footerWishlistBtn">Saved Items</button></li>
             <li><button type="button" id="footerCompareBtn">Compare Vehicles &amp; Parts</button></li>
+            <li><button type="button" id="footerOrdersBtn">My Reservations (KW-)</button></li>
           </ul>
         </div>
 
@@ -488,6 +643,26 @@
         <button type="button" class="btn-icon" data-close-all aria-label="Close checkout">&times;</button>
       </div>
       <div class="modal-body" id="checkoutBody"></div>
+    </div>
+  </div>
+
+  <!-- ORDER HISTORY / RESERVATION LOOKUP MODAL -->
+  <div class="modal" id="ordersModal" role="dialog" aria-modal="true" aria-labelledby="ordersTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="ordersTitle">My Saved Reservations (KW-)</h3>
+        <button type="button" class="btn-icon" data-close-all aria-label="Close reservations">&times;</button>
+      </div>
+      <div class="modal-body" id="ordersBody"></div>
+    </div>
+  </div>
+
+  <!-- IMAGE ZOOM LIGHTBOX -->
+  <div class="lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-label="Zoomed product photo">
+    <div class="lightbox-inner">
+      <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="Close zoom">&times;</button>
+      <img src="" alt="" class="lightbox-img" id="lightboxImg" />
+      <div class="lightbox-caption" id="lightboxCaption"></div>
     </div>
   </div>
 

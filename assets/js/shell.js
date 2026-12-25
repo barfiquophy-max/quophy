@@ -19,7 +19,8 @@
             <a id="topPhoneLink" href="tel:+233240000000" class="top-pill">Call: <span id="topPhoneText">+233 24 000 0000</span></a>
           </div>
           <div class="top-bar-right">
-            <span class="top-pill">No Online Card Needed • Flexible Offline Payment</span>
+            <button type="button" class="theme-toggle-btn" id="openOrdersBtn" title="Look up past KW- reservations">My Orders</button>
+            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark or light mode">&#9790; Dark</button>
             <select id="currencySelect" class="currency-select" aria-label="Select display currency">
               <option value="USD">USD ($)</option>
               <option value="GHS">GHS (₵)</option>
@@ -134,6 +135,7 @@
                 <li><button type="button" id="footerCartBtn">Open Order Bag</button></li>
                 <li><button type="button" id="footerWishlistBtn">Saved Items</button></li>
                 <li><button type="button" id="footerCompareBtn">Compare Vehicles &amp; Parts</button></li>
+                <li><button type="button" id="footerOrdersBtn">My Reservations (KW-)</button></li>
               </ul>
             </div>
 
@@ -224,6 +226,24 @@
             <button type="button" class="btn-icon" data-close-all aria-label="Close checkout">&times;</button>
           </div>
           <div class="modal-body" id="checkoutBody"></div>
+        </div>
+      </div>
+
+      <div class="modal" id="ordersModal" role="dialog" aria-modal="true" aria-labelledby="ordersTitle">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3 id="ordersTitle">My Saved Reservations (KW-)</h3>
+            <button type="button" class="btn-icon" data-close-all aria-label="Close reservations">&times;</button>
+          </div>
+          <div class="modal-body" id="ordersBody"></div>
+        </div>
+      </div>
+
+      <div class="lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-label="Zoomed product photo">
+        <div class="lightbox-inner">
+          <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="Close zoom">&times;</button>
+          <img src="" alt="" class="lightbox-img" id="lightboxImg" />
+          <div class="lightbox-caption" id="lightboxCaption"></div>
         </div>
       </div>
 
