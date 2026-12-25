@@ -145,10 +145,10 @@
   }
 
   function updateHeroPrice() {
+    const el = document.getElementById("heroFeaturedPrice");
     const featured = getProduct("kc-01");
-    if (featured) {
-      document.getElementById("heroFeaturedPrice").textContent =
-        `${formatPrice(featured.price)} • Direct Korea Import`;
+    if (el && featured) {
+      el.textContent = `${formatPrice(featured.price)} • Direct Korea Import`;
     }
   }
 
@@ -156,6 +156,7 @@
   function populateFilterDropdowns() {
     const brandSel = document.getElementById("brandFilter");
     const condSel = document.getElementById("conditionFilter");
+    if (!brandSel || !condSel) return;
     const brands = [...new Set(PRODUCTS.map((p) => p.brand))].sort();
     const conds = [...new Set(PRODUCTS.map((p) => p.condition))].sort();
 
@@ -213,46 +214,55 @@
   }
 
   function renderNavigationAndCategories() {
-    // Top sub-nav links
+    // Top sub-nav links (index.html dynamic category tabs)
     const navWrap = document.getElementById("topNavLinks");
-    navWrap.innerHTML = CATEGORIES.map(
-      (cat) => `
-      <button type="button" class="nav-link-btn ${state.category === cat.id ? "active" : ""}" data-cat="${cat.id}">
-        ${escapeHTML(cat.short)}
-      </button>`
-    ).join("");
+    if (navWrap) {
+      navWrap.innerHTML = CATEGORIES.map(
+        (cat) => `
+        <button type="button" class="nav-link-btn ${state.category === cat.id ? "active" : ""}" data-cat="${cat.id}">
+          ${escapeHTML(cat.short)}
+        </button>`
+      ).join("");
+    }
 
     // Department Cards (exclude "all")
     const catGrid = document.getElementById("categoryGrid");
-    catGrid.innerHTML = CATEGORIES.filter((c) => c.id !== "all")
-      .map((cat) => {
-        const count = PRODUCTS.filter((p) => p.category === cat.id).length;
-        return `
-          <button type="button" class="category-card ${state.category === cat.id ? "active" : ""}" data-cat="${cat.id}">
-            <div class="category-card-icon">${CATEGORY_ICONS[cat.icon] || CATEGORY_ICONS.grid}</div>
-            <strong>${escapeHTML(cat.name)}</strong>
-            <span>${count} ${count === 1 ? "item" : "items"} ready</span>
-          </button>`;
-      })
-      .join("");
+    if (catGrid) {
+      catGrid.innerHTML = CATEGORIES.filter((c) => c.id !== "all")
+        .map((cat) => {
+          const count = PRODUCTS.filter((p) => p.category === cat.id).length;
+          return `
+            <button type="button" class="category-card ${state.category === cat.id ? "active" : ""}" data-cat="${cat.id}">
+              <div class="category-card-icon">${CATEGORY_ICONS[cat.icon] || CATEGORY_ICONS.grid}</div>
+              <strong>${escapeHTML(cat.name)}</strong>
+              <span>${count} ${count === 1 ? "item" : "items"} ready</span>
+            </button>`;
+        })
+        .join("");
+    }
 
     // Toolbar Pills
     const pillWrap = document.getElementById("categoryPills");
-    pillWrap.innerHTML = CATEGORIES.map((cat) => {
-      const count = cat.id === "all" ? PRODUCTS.length : PRODUCTS.filter((p) => p.category === cat.id).length;
-      return `
-        <button type="button" class="cat-pill ${state.category === cat.id ? "active" : ""}" data-cat="${cat.id}">
-          <span>${escapeHTML(cat.short)}</span>
-          <span class="pill-count">${count}</span>
-        </button>`;
-    }).join("");
+    if (pillWrap) {
+      pillWrap.innerHTML = CATEGORIES.map((cat) => {
+        const count = cat.id === "all" ? PRODUCTS.length : PRODUCTS.filter((p) => p.category === cat.id).length;
+        return `
+          <button type="button" class="cat-pill ${state.category === cat.id ? "active" : ""}" data-cat="${cat.id}">
+            <span>${escapeHTML(cat.short)}</span>
+            <span class="pill-count">${count}</span>
+          </button>`;
+      }).join("");
+    }
   }
 
   function renderProducts() {
     const grid = document.getElementById("productGrid");
+    if (!grid) return;
     const items = getFilteredProducts();
-    document.getElementById("resultsCount").textContent =
-      `Showing ${items.length} of ${PRODUCTS.length} items`;
+    const resCount = document.getElementById("resultsCount");
+    if (resCount) {
+      resCount.textContent = `Showing ${items.length} of ${PRODUCTS.length} items`;
+    }
 
     grid.classList.toggle("list-view", state.view === "list");
 
@@ -301,7 +311,7 @@
               <span class="sku-tag">${escapeHTML(p.sku)}</span>
               <span class="stock-pill">&#9679; ${p.stock} In Stock</span>
             </div>
-            <h3 class="product-title" data-quick-view="${p.id}">${escapeHTML(p.name)}</h3>
+            <h3 class="product-title"><a href="product.html?id=${encodeURIComponent(p.id)}">${escapeHTML(p.name)}</a></h3>
             <p class="product-desc">${escapeHTML(p.shortDesc)}</p>
             <div class="product-price-row">
               <div>
@@ -837,13 +847,127 @@
     });
   }
 
+  function renderProductDetailPage() {
+    const mount = document.getElementById("pdpMount");
+    if (!mount) return;
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id") || "kc-01";
+    const p = getProduct(id) || PRODUCTS[0];
+    const catObj = CATEGORIES.find((c) => c.id === p.category) || { name: "Inventory", id: "all" };
+    const isSaved = state.wishlist.includes(p.id);
+    const isCompared = state.compare.includes(p.id);
+    document.title = `${p.name} | ${SITE_CONFIG.brandName} ${SITE_CONFIG.brandSub}`;
+
+    const crumb = document.getElementById("pdpBreadcrumb");
+    if (crumb) {
+      crumb.innerHTML = `<a href="index.html">Home</a> <span>/</span> <a href="inventory.html?cat=${encodeURIComponent(catObj.id)}">${escapeHTML(catObj.name)}</a> <span>/</span> <span>${escapeHTML(p.sku)}</span>`;
+    }
+
+    const specsHTML = Object.entries(p.specs)
+      .map(([k, v]) => `<div class="spec-chip"><span>${escapeHTML(k)}</span><strong>${escapeHTML(v)}</strong></div>`)
+      .join("");
+
+    mount.innerHTML = `
+      <div class="pdp-grid">
+        <div class="pdp-gallery">
+          <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" class="pdp-main-img" />
+          <div class="pdp-fitment-bar">
+            <strong>Fitment &amp; Compatibility:</strong> ${escapeHTML(p.compatibleModels)}
+          </div>
+        </div>
+
+        <div class="pdp-panel">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+            <span class="badge badge-accent">${escapeHTML(p.badge)}</span>
+            <span class="badge badge-dark">${escapeHTML(p.condition)}</span>
+            <span class="sku-tag">${escapeHTML(p.sku)}</span>
+            <span class="stock-pill">&#9679; ${p.stock} In Stock</span>
+          </div>
+          <h1 style="font-family:var(--font-display);font-size:1.85rem;margin:0 0 0.55rem;line-height:1.15;">${escapeHTML(p.name)}</h1>
+          <div style="margin:0.4rem 0 0.9rem;">
+            <span class="price-now" style="font-size:1.9rem;">${formatPrice(p.price)}</span>
+            ${p.oldPrice ? `<span class="price-old" style="font-size:1rem;">${formatPrice(p.oldPrice)}</span>` : ""}
+          </div>
+          <p style="color:var(--text-muted);margin:0 0 1rem;">${escapeHTML(p.description)}</p>
+          <div class="specs-table">${specsHTML}</div>
+
+          <div class="no-online-pill" style="margin:1rem 0;">
+            &#128274; Zero online payment required — reserve this item and pay directly via WhatsApp, showroom inspection, bank transfer, or delivery.
+          </div>
+
+          <div class="pdp-qty-row">
+            <div class="qty-control" style="height:44px;">
+              <button type="button" class="qty-btn" id="pdpQtyDec" style="width:40px;height:44px;">&minus;</button>
+              <span class="qty-val" id="pdpQtyVal" style="min-width:42px;font-size:0.95rem;">1</span>
+              <button type="button" class="qty-btn" id="pdpQtyInc" style="width:40px;height:44px;">+</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg" id="pdpAddBtn" style="flex:1;">
+              <span>Add to Order Bag</span>
+              <svg class="arrow-glide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-whatsapp" style="flex:1;" data-direct-order="${p.id}">Arrange Offline Payment</button>
+            <button type="button" class="btn btn-outline ${isSaved ? "btn-added" : ""}" data-wishlist="${p.id}">${isSaved ? "Saved ✓" : "Save Item"}</button>
+            <button type="button" class="btn btn-soft" data-compare="${p.id}">${isCompared ? "In Compare" : "Compare"}</button>
+          </div>
+        </div>
+      </div>`;
+
+    let pdpQty = 1;
+    document.getElementById("pdpQtyDec").addEventListener("click", () => {
+      if (pdpQty > 1) {
+        pdpQty -= 1;
+        document.getElementById("pdpQtyVal").textContent = pdpQty;
+      }
+    });
+    document.getElementById("pdpQtyInc").addEventListener("click", () => {
+      pdpQty += 1;
+      document.getElementById("pdpQtyVal").textContent = pdpQty;
+    });
+    document.getElementById("pdpAddBtn").addEventListener("click", (e) => {
+      for (let i = 0; i < pdpQty; i++) {
+        addToCart(p.id, i === pdpQty - 1 ? e.currentTarget : null);
+      }
+    });
+
+    const relatedMount = document.getElementById("pdpRelatedGrid");
+    if (relatedMount) {
+      const related = PRODUCTS.filter((item) => item.id !== p.id && item.category === p.category).slice(0, 3);
+      const fallback = related.length < 3 ? PRODUCTS.filter((item) => item.id !== p.id && !related.includes(item)).slice(0, 3 - related.length) : [];
+      const list = [...related, ...fallback];
+      relatedMount.innerHTML = list
+        .map(
+          (rp) => `
+          <article class="product-card">
+            <div class="product-media">
+              <a href="product.html?id=${encodeURIComponent(rp.id)}"><img src="${escapeHTML(rp.image)}" alt="${escapeHTML(rp.name)}" loading="lazy" /></a>
+              <div class="product-badges"><span class="badge badge-accent">${escapeHTML(rp.badge)}</span></div>
+            </div>
+            <div class="product-body">
+              <div class="product-meta-row"><span class="sku-tag">${escapeHTML(rp.sku)}</span><span class="stock-pill">&#9679; ${rp.stock} In Stock</span></div>
+              <h3 class="product-title"><a href="product.html?id=${encodeURIComponent(rp.id)}">${escapeHTML(rp.name)}</a></h3>
+              <div class="product-price-row"><span class="price-now">${formatPrice(rp.price)}</span><span class="pay-note">Pay Offline</span></div>
+              <div class="product-cta-row">
+                <button type="button" class="btn btn-dark btn-sm" data-add-cart="${rp.id}">Add to Order</button>
+                <a href="product.html?id=${encodeURIComponent(rp.id)}" class="btn btn-outline btn-sm">Details</a>
+              </div>
+            </div>
+          </article>`
+        )
+        .join("");
+    }
+  }
+
   /* -------------------- ACTIONS & EVENT WIRING -------------------- */
   function selectCategory(catId, shouldScroll) {
     state.category = catId;
     renderNavigationAndCategories();
     renderProducts();
-    if (shouldScroll) {
-      document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+    const catEl = document.getElementById("catalog");
+    if (shouldScroll && catEl) {
+      catEl.scrollIntoView({ behavior: "smooth" });
     }
   }
 
@@ -853,68 +977,87 @@
     state.condition = "all";
     state.sort = "featured";
     state.search = "";
-    document.getElementById("brandFilter").value = "all";
-    document.getElementById("conditionFilter").value = "all";
-    document.getElementById("sortSelect").value = "featured";
-    document.getElementById("searchInput").value = "";
-    document.getElementById("searchClearBtn").classList.remove("visible");
+    const bf = document.getElementById("brandFilter");
+    const cf = document.getElementById("conditionFilter");
+    const sf = document.getElementById("sortSelect");
+    const si = document.getElementById("searchInput");
+    const sc = document.getElementById("searchClearBtn");
+    if (bf) bf.value = "all";
+    if (cf) cf.value = "all";
+    if (sf) sf.value = "featured";
+    if (si) si.value = "";
+    if (sc) sc.classList.remove("visible");
     renderNavigationAndCategories();
     renderProducts();
     showToast("Filters reset");
   }
 
   function bindEvents() {
+    const on = (id, ev, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(ev, fn);
+    };
+
     // Currency switcher
-    document.getElementById("currencySelect").addEventListener("change", (e) => {
+    on("currencySelect", "change", (e) => {
       state.currency = e.target.value;
       saveJSON(STORAGE_KEYS.currency, state.currency);
       updateHeroPrice();
       renderProducts();
+      renderProductDetailPage();
       renderCartDrawer();
       renderWishlistDrawer();
       showToast(`Prices updated to ${state.currency}`);
     });
 
-    // Search
+    // Search (live filter on catalog pages, routes to inventory.html?q=... on other pages)
     const searchInput = document.getElementById("searchInput");
     const searchClear = document.getElementById("searchClearBtn");
-    searchInput.addEventListener("input", (e) => {
-      state.search = e.target.value;
-      searchClear.classList.toggle("visible", Boolean(state.search.trim()));
-      renderProducts();
-    });
-    searchClear.addEventListener("click", () => {
-      state.search = "";
-      searchInput.value = "";
-      searchClear.classList.remove("visible");
-      renderProducts();
-      searchInput.focus();
+    if (searchInput && searchClear) {
+      searchInput.addEventListener("input", (e) => {
+        state.search = e.target.value;
+        searchClear.classList.toggle("visible", Boolean(state.search.trim()));
+        renderProducts();
+      });
+      searchClear.addEventListener("click", () => {
+        state.search = "";
+        searchInput.value = "";
+        searchClear.classList.remove("visible");
+        renderProducts();
+        searchInput.focus();
+      });
+    }
+    on("headerSearchForm", "submit", (e) => {
+      e.preventDefault();
+      if (!document.getElementById("productGrid") && searchInput && searchInput.value.trim()) {
+        window.location.href = `inventory.html?q=${encodeURIComponent(searchInput.value.trim())}`;
+      }
     });
 
     // Brand, Condition, Sort, Reset
-    document.getElementById("brandFilter").addEventListener("change", (e) => {
+    on("brandFilter", "change", (e) => {
       state.brand = e.target.value;
       renderProducts();
     });
-    document.getElementById("conditionFilter").addEventListener("change", (e) => {
+    on("conditionFilter", "change", (e) => {
       state.condition = e.target.value;
       renderProducts();
     });
-    document.getElementById("sortSelect").addEventListener("change", (e) => {
+    on("sortSelect", "change", (e) => {
       state.sort = e.target.value;
       renderProducts();
     });
-    document.getElementById("resetFiltersBtn").addEventListener("click", resetFilters);
-    document.getElementById("showAllCatBtn").addEventListener("click", () => selectCategory("all", true));
+    on("resetFiltersBtn", "click", resetFilters);
+    on("showAllCatBtn", "click", () => selectCategory("all", true));
 
     // Grid / List view toggle
-    document.getElementById("gridViewBtn").addEventListener("click", () => {
+    on("gridViewBtn", "click", () => {
       state.view = "grid";
       document.getElementById("gridViewBtn").classList.add("active");
       document.getElementById("listViewBtn").classList.remove("active");
       renderProducts();
     });
-    document.getElementById("listViewBtn").addEventListener("click", () => {
+    on("listViewBtn", "click", () => {
       state.view = "list";
       document.getElementById("listViewBtn").classList.add("active");
       document.getElementById("gridViewBtn").classList.remove("active");
@@ -922,17 +1065,19 @@
     });
 
     // Hero buttons
-    document.getElementById("heroBrowseBtn").addEventListener("click", () => {
-      document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+    on("heroBrowseBtn", "click", () => {
+      const catEl = document.getElementById("catalog");
+      if (catEl) catEl.scrollIntoView({ behavior: "smooth" });
     });
-    document.getElementById("heroCarsBtn").addEventListener("click", () => selectCategory("korean-cars", true));
-    document.getElementById("heroInspectBtn").addEventListener("click", () => openQuickView("kc-01"));
+    on("heroCarsBtn", "click", () => selectCategory("korean-cars", true));
+    on("heroInspectBtn", "click", () => openQuickView("kc-01"));
 
     const openGeneralWhatsapp = () =>
-      openWhatsApp(`Hello ${SITE_CONFIG.brandName}, I would like to inquire about Korean cars, buses, and auto parts.`);
-    document.getElementById("heroWhatsappBtn").addEventListener("click", openGeneralWhatsapp);
-    document.getElementById("footerWhatsappBtn").addEventListener("click", openGeneralWhatsapp);
-    document.getElementById("fabWhatsappBtn").addEventListener("click", openGeneralWhatsapp);
+      openWhatsApp(`Hello ${SITE_CONFIG.brandName} ${SITE_CONFIG.brandSub}, I would like to inquire about Korean cars, buses, and auto parts.`);
+    on("heroWhatsappBtn", "click", openGeneralWhatsapp);
+    on("footerWhatsappBtn", "click", openGeneralWhatsapp);
+    on("fabWhatsappBtn", "click", openGeneralWhatsapp);
+    on("contactWhatsappCardBtn", "click", openGeneralWhatsapp);
 
     // Header & Footer overlay triggers
     const openCart = () => {
@@ -943,24 +1088,24 @@
       renderWishlistDrawer();
       openOverlay("wishlistDrawer");
     };
-    document.getElementById("openCartBtn").addEventListener("click", openCart);
-    document.getElementById("howOpenCartBtn").addEventListener("click", openCart);
-    document.getElementById("footerCartBtn").addEventListener("click", openCart);
-    document.getElementById("openWishlistBtn").addEventListener("click", openWish);
-    document.getElementById("footerWishlistBtn").addEventListener("click", openWish);
-    document.getElementById("openCompareBtn").addEventListener("click", openCompareModal);
-    document.getElementById("footerCompareBtn").addEventListener("click", openCompareModal);
+    on("openCartBtn", "click", openCart);
+    on("howOpenCartBtn", "click", openCart);
+    on("footerCartBtn", "click", openCart);
+    on("openWishlistBtn", "click", openWish);
+    on("footerWishlistBtn", "click", openWish);
+    on("openCompareBtn", "click", openCompareModal);
+    on("footerCompareBtn", "click", openCompareModal);
 
     // Cart Drawer footer buttons
-    document.getElementById("proceedArrangementBtn").addEventListener("click", () => openCheckoutModal());
-    document.getElementById("cartQuickWhatsappBtn").addEventListener("click", () => {
+    on("proceedArrangementBtn", "click", () => openCheckoutModal());
+    on("cartQuickWhatsappBtn", "click", () => {
       if (!state.cart.length) {
         showToast("Your Order Bag is empty");
         return;
       }
       openWhatsApp(buildOrderText(null, state.cart, null, "WhatsApp Direct Deal"));
     });
-    document.getElementById("clearCartBtn").addEventListener("click", () => {
+    on("clearCartBtn", "click", () => {
       state.cart = [];
       saveJSON(STORAGE_KEYS.cart, state.cart);
       updateHeaderCounts();
@@ -969,7 +1114,7 @@
     });
 
     // Wishlist Drawer footer buttons
-    document.getElementById("moveAllWishlistBtn").addEventListener("click", () => {
+    on("moveAllWishlistBtn", "click", () => {
       if (!state.wishlist.length) {
         showToast("No saved items to move");
         return;
@@ -979,74 +1124,79 @@
       saveJSON(STORAGE_KEYS.wishlist, state.wishlist);
       updateHeaderCounts();
       renderProducts();
+      renderProductDetailPage();
       renderWishlistDrawer();
       openOverlay("cartDrawer");
     });
-    document.getElementById("clearWishlistBtn").addEventListener("click", () => {
+    on("clearWishlistBtn", "click", () => {
       state.wishlist = [];
       saveJSON(STORAGE_KEYS.wishlist, state.wishlist);
       updateHeaderCounts();
       renderProducts();
+      renderProductDetailPage();
       renderWishlistDrawer();
       showToast("Saved list cleared");
     });
 
     // Compare clear
-    document.getElementById("clearCompareBtn").addEventListener("click", () => {
+    on("clearCompareBtn", "click", () => {
       state.compare = [];
       saveJSON(STORAGE_KEYS.compare, state.compare);
       updateHeaderCounts();
       renderProducts();
+      renderProductDetailPage();
       openCompareModal();
       showToast("Compare list cleared");
     });
 
     // Custom Sourcing Form
     const sourcingForm = document.getElementById("sourcingForm");
-    sourcingForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const ref = "REQ-" + Math.random().toString(36).substring(2, 7).toUpperCase();
-      const name = document.getElementById("reqName").value.trim();
-      const phone = document.getElementById("reqPhone").value.trim();
-      const cat = document.getElementById("reqCategory").value;
-      const veh = document.getElementById("reqVehicle").value.trim();
-      const details = document.getElementById("reqDetails").value.trim();
-      const reqText = [
-        `*CUSTOM PART / VEHICLE REQUEST (${ref})*`,
-        `Name: ${name}`,
-        `Phone: ${phone}`,
-        `Department: ${cat}`,
-        `Vehicle: ${veh}`,
-        `Details: ${details}`
-      ].join("\n");
+    if (sourcingForm) {
+      sourcingForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const ref = "REQ-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+        const name = document.getElementById("reqName").value.trim();
+        const phone = document.getElementById("reqPhone").value.trim();
+        const cat = document.getElementById("reqCategory").value;
+        const veh = document.getElementById("reqVehicle").value.trim();
+        const details = document.getElementById("reqDetails").value.trim();
+        const reqText = [
+          `*CUSTOM PART / VEHICLE REQUEST (${ref})*`,
+          `Name: ${name}`,
+          `Phone: ${phone}`,
+          `Department: ${cat}`,
+          `Vehicle: ${veh}`,
+          `Details: ${details}`
+        ].join("\n");
 
-      document.getElementById("checkoutTitle").textContent = "Send Your Part Request";
-      document.getElementById("checkoutBody").innerHTML = `
-        <div class="order-confirm-box">
-          <div style="width:58px;height:58px;border-radius:50%;background:rgba(22,163,74,0.14);color:var(--emerald);display:grid;place-items:center;margin:0 auto 0.8rem;font-size:1.6rem;font-weight:800;">&#10003;</div>
-          <h3 style="font-family:var(--font-display);margin:0 0 0.35rem;">Part Request Prepared</h3>
-          <div class="order-ref-code">${ref}</div>
-          <p style="font-size:0.86rem;color:var(--text-muted);max-width:520px;margin:0 auto 1.2rem;">
-            Choose how you want to send this request to our parts desk (WhatsApp, Email, or Copy to send manually):
-          </p>
-          <div style="display:flex;gap:0.65rem;justify-content:center;flex-wrap:wrap;">
-            <button type="button" class="btn btn-whatsapp" id="reqSendWa">Send on WhatsApp</button>
-            <a class="btn btn-dark" href="mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent("Part Request " + ref)}&body=${encodeURIComponent(reqText)}">Send via Email</a>
-            <button type="button" class="btn btn-outline" id="reqCopyBtn">Copy Request</button>
-          </div>
-        </div>`;
-      openOverlay("checkoutModal");
-      document.getElementById("reqSendWa").addEventListener("click", () => openWhatsApp(reqText));
-      document.getElementById("reqCopyBtn").addEventListener("click", () => {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(reqText).then(() => showToast(`Request ${ref} copied to clipboard`));
-        } else {
-          showToast(`Reference: ${ref}`);
-        }
+        document.getElementById("checkoutTitle").textContent = "Send Your Part Request";
+        document.getElementById("checkoutBody").innerHTML = `
+          <div class="order-confirm-box">
+            <div style="width:58px;height:58px;border-radius:50%;background:rgba(22,163,74,0.14);color:var(--emerald);display:grid;place-items:center;margin:0 auto 0.8rem;font-size:1.6rem;font-weight:800;">&#10003;</div>
+            <h3 style="font-family:var(--font-display);margin:0 0 0.35rem;">Part Request Prepared</h3>
+            <div class="order-ref-code">${ref}</div>
+            <p style="font-size:0.86rem;color:var(--text-muted);max-width:520px;margin:0 auto 1.2rem;">
+              Choose how you want to send this request to our parts desk (WhatsApp, Email, or Copy to send manually):
+            </p>
+            <div style="display:flex;gap:0.65rem;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-whatsapp" id="reqSendWa">Send on WhatsApp</button>
+              <a class="btn btn-dark" href="mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent("Part Request " + ref)}&body=${encodeURIComponent(reqText)}">Send via Email</a>
+              <button type="button" class="btn btn-outline" id="reqCopyBtn">Copy Request</button>
+            </div>
+          </div>`;
+        openOverlay("checkoutModal");
+        document.getElementById("reqSendWa").addEventListener("click", () => openWhatsApp(reqText));
+        document.getElementById("reqCopyBtn").addEventListener("click", () => {
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(reqText).then(() => showToast(`Request ${ref} copied to clipboard`));
+          } else {
+            showToast(`Reference: ${ref}`);
+          }
+        });
+        sourcingForm.reset();
       });
-      sourcingForm.reset();
-    });
-    document.getElementById("sourcingWhatsappBtn").addEventListener("click", () => {
+    }
+    on("sourcingWhatsappBtn", "click", () => {
       const name = document.getElementById("reqName").value.trim() || "Customer";
       const cat = document.getElementById("reqCategory").value;
       const veh = document.getElementById("reqVehicle").value.trim() || "Not specified";
@@ -1056,11 +1206,68 @@
       );
     });
 
-    // Brand logo reset
-    document.getElementById("brandLogoBtn").addEventListener("click", (e) => {
-      e.preventDefault();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    // Showroom Inspection Booking Form (contact.html)
+    const visitForm = document.getElementById("visitForm");
+    if (visitForm) {
+      visitForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const ref = "VIS-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+        const name = document.getElementById("visName").value.trim();
+        const phone = document.getElementById("visPhone").value.trim();
+        const date = document.getElementById("visDate").value.trim();
+        const interest = document.getElementById("visInterest").value;
+        const notes = document.getElementById("visNotes").value.trim();
+        const msg = [
+          `*SHOWROOM INSPECTION BOOKING (${ref})*`,
+          `Name: ${name}`,
+          `Phone: ${phone}`,
+          `Preferred Day/Time: ${date}`,
+          `Interested In: ${interest}`,
+          notes ? `Notes: ${notes}` : ""
+        ].filter(Boolean).join("\n");
+
+        document.getElementById("checkoutTitle").textContent = "Confirm Showroom Visit";
+        document.getElementById("checkoutBody").innerHTML = `
+          <div class="order-confirm-box">
+            <div style="width:58px;height:58px;border-radius:50%;background:rgba(22,163,74,0.14);color:var(--emerald);display:grid;place-items:center;margin:0 auto 0.8rem;font-size:1.6rem;font-weight:800;">&#10003;</div>
+            <h3 style="font-family:var(--font-display);margin:0 0 0.35rem;">Showroom Visit Prepared</h3>
+            <div class="order-ref-code">${ref}</div>
+            <p style="font-size:0.86rem;color:var(--text-muted);max-width:520px;margin:0 auto 1.2rem;">
+              Send your visit time to our yard manager via WhatsApp or Email so we have the vehicle or parts ready for your inspection.
+            </p>
+            <div style="display:flex;gap:0.65rem;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-whatsapp" id="visSendWa">Confirm on WhatsApp</button>
+              <a class="btn btn-dark" href="mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent("Showroom Visit " + ref)}&body=${encodeURIComponent(msg)}">Send via Email</a>
+              <button type="button" class="btn btn-outline" id="visCopyBtn">Copy Details</button>
+            </div>
+          </div>`;
+        openOverlay("checkoutModal");
+        document.getElementById("visSendWa").addEventListener("click", () => openWhatsApp(msg));
+        document.getElementById("visCopyBtn").addEventListener("click", () => {
+          if (navigator.clipboard) navigator.clipboard.writeText(msg).then(() => showToast("Visit details copied"));
+        });
+        visitForm.reset();
+      });
+    }
+
+    // FAQ Accordion (services.html)
+    document.querySelectorAll(".faq-trigger").forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        const item = trigger.closest(".faq-item");
+        const isOpen = item.classList.contains("open");
+        document.querySelectorAll(".faq-item.open").forEach((el) => el.classList.remove("open"));
+        if (!isOpen) item.classList.add("open");
+      });
     });
+
+    // Brand logo smooth scroll only on home page
+    const brandBtn = document.getElementById("brandLogoBtn");
+    if (brandBtn && brandBtn.getAttribute("href") === "#top") {
+      brandBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
 
     // Back to top, mobile WhatsApp FAB visibility & Sticky header shadow
     const backToTop = document.getElementById("backToTopBtn");
@@ -1165,10 +1372,25 @@
 
   /* -------------------- INIT -------------------- */
   function init() {
+    const params = new URLSearchParams(window.location.search);
+    const urlCat = params.get("cat");
+    const urlQ = params.get("q");
+    if (urlCat && CATEGORIES.some((c) => c.id === urlCat)) {
+      state.category = urlCat;
+    }
+    if (urlQ) {
+      state.search = urlQ;
+      const si = document.getElementById("searchInput");
+      const sc = document.getElementById("searchClearBtn");
+      if (si) si.value = urlQ;
+      if (sc) sc.classList.add("visible");
+    }
+
     hydrateSiteConfig();
     populateFilterDropdowns();
     renderNavigationAndCategories();
     renderProducts();
+    renderProductDetailPage();
     updateHeaderCounts();
     bindEvents();
   }

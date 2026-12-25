@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Full Inventory | KWANT ENTERPRISES</title>
+  <meta name="description" content="Browse all Korean cars, commercial buses, tested car engines, OEM doors, car bumpers, and accessories at KWANT ENTERPRISES." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="inventory">
+  <div id="sharedHeader"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Full Inventory</span></div>
+        <h1>Vehicles &amp; Genuine Auto Parts Catalog</h1>
+        <p>Filter Korean cars, commercial buses, compression-tested engines, OEM doors, bumpers, and accessories. Add items to your Order Bag and arrange payment offline on your terms.</p>
+      </div>
+    </section>
+
+    <section class="section" id="catalog">
+      <div class="container">
+        <div class="catalog-toolbar">
+          <div class="pill-row" id="categoryPills"></div>
+
+          <div class="filter-controls">
+            <div class="filter-group">
+              <select id="brandFilter" class="filter-select" aria-label="Filter by brand">
+                <option value="all">All Brands</option>
+              </select>
+              <select id="conditionFilter" class="filter-select" aria-label="Filter by condition">
+                <option value="all">All Conditions</option>
+              </select>
+              <select id="sortSelect" class="filter-select" aria-label="Sort products">
+                <option value="featured">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="year-desc">Newest Year First</option>
+              </select>
+              <button type="button" class="btn btn-soft btn-sm" id="resetFiltersBtn">Reset Filters</button>
+            </div>
+
+            <div class="results-meta">
+              <span id="resultsCount">Showing 18 items</span>
+              <div class="view-toggle" role="group" aria-label="Layout view">
+                <button type="button" class="view-btn active" id="gridViewBtn" title="Grid view" aria-label="Grid view">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </button>
+                <button type="button" class="view-btn" id="listViewBtn" title="List view" aria-label="List view">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-grid" id="productGrid"></div>
+
+        <div style="margin-top:2.4rem;text-align:center;">
+          <p style="color:var(--text-muted);margin:0 0 0.85rem;">Need a specific VIN part, engine code, or bulk bus order not shown above?</p>
+          <a href="contact.html#custom-sourcing" class="btn btn-primary">
+            <span>Request Custom Sourcing</span>
+            <svg class="arrow-glide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="sharedFooter"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

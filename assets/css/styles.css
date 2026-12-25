@@ -2077,6 +2077,271 @@ a {
 }
 
 /* ============================================================================
+   MULTI-PAGE LAYOUTS (PAGE HERO, PRODUCT DETAIL, ABOUT, SERVICES, FAQ, CONTACT)
+   ============================================================================ */
+
+.page-hero {
+  background: radial-gradient(circle at 80% 30%, #1e293b 0%, #090d16 68%);
+  color: #ffffff;
+  padding: 2.6rem 0 2.8rem;
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.page-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  margin: 0.4rem 0 0.65rem;
+  letter-spacing: -0.02em;
+}
+
+.page-hero p {
+  color: #cbd5e1;
+  max-width: 660px;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: #94a3b8;
+  margin-bottom: 0.4rem;
+}
+
+.breadcrumb a {
+  color: #cbd5e1;
+  transition: color 0.2s ease;
+}
+
+.breadcrumb a:hover {
+  color: var(--accent);
+}
+
+.page-nav-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 0.3rem;
+}
+
+/* Dedicated Product Detail Page */
+.pdp-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 2.2rem;
+  align-items: start;
+}
+
+.pdp-gallery {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.pdp-main-img {
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  object-fit: cover;
+  background: #0f172a;
+}
+
+.pdp-fitment-bar {
+  padding: 1rem 1.25rem;
+  background: #f8fafc;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.pdp-panel {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.6rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.pdp-qty-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 1rem 0;
+  flex-wrap: wrap;
+}
+
+/* Info / Feature / Service Grids */
+.info-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+.info-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.info-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-spring), border-color 0.25s ease;
+}
+
+.info-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.info-card h3 {
+  font-family: var(--font-display);
+  margin: 0.7rem 0 0.45rem;
+  font-size: 1.12rem;
+}
+
+.info-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Animated FAQ Accordion */
+.faq-list {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 860px;
+}
+
+.faq-item {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.faq-item.open {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.faq-trigger {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 1.05rem 1.25rem;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.faq-trigger .faq-plus {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 0.28s var(--ease-spring), background-color 0.22s ease, color 0.22s ease;
+}
+
+.faq-item.open .faq-plus {
+  transform: rotate(45deg);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.faq-panel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.32s var(--ease-spring);
+}
+
+.faq-item.open .faq-panel {
+  max-height: 300px;
+}
+
+.faq-panel p {
+  margin: 0;
+  padding: 0 1.25rem 1.15rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Contact Page Form Cards */
+.contact-form-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.7rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.contact-form-card h3 {
+  font-family: var(--font-display);
+  margin: 0 0 0.35rem;
+  font-size: 1.25rem;
+}
+
+.contact-form-card .light-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+  margin-top: 1.1rem;
+}
+
+.contact-form-card .light-form label {
+  color: var(--text-main);
+}
+
+.contact-form-card .light-form input,
+.contact-form-card .light-form select,
+.contact-form-card .light-form textarea {
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.88rem;
+  background: #ffffff;
+  color: var(--text-main);
+}
+
+.contact-form-card .light-form input:focus,
+.contact-form-card .light-form select:focus,
+.contact-form-card .light-form textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .pdp-grid, .info-grid-3, .info-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 580px) {
+  .contact-form-card .light-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================================
    DEDICATED 1-PAGE PRINTABLE PROFORMA INVOICE
    ============================================================================ */
 
