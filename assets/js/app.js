@@ -1,5 +1,5 @@
 /* ============================================================================
-   K-AUTO MOTORS & GENUINE PARTS — INTERACTIVE E-COMMERCE APPLICATION
+   KWANT ENTERPRISES — INTERACTIVE E-COMMERCE APPLICATION
    Zero online payment: full cart, wishlist, compare, quick-view, currency,
    custom sourcing, and offline payment arrangement workflow.
    ============================================================================ */
@@ -792,7 +792,7 @@
       };
       const methodObj =
         SITE_CONFIG.paymentMethods.find((m) => m.id === state.selectedPayment) || SITE_CONFIG.paymentMethods[0];
-      const refCode = "KA-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+      const refCode = "KW-" + Math.random().toString(36).substring(2, 8).toUpperCase();
       const snapshotItems = state.cart.slice();
       const summaryText = buildOrderText(refCode, snapshotItems, customer, methodObj.title);
 

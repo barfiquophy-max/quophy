@@ -1,16 +1,16 @@
 /* ============================================================================
-   K-AUTO MOTORS & GENUINE PARTS — SITE CONFIG & INVENTORY DATA
+   KWANT ENTERPRISES — SITE CONFIG & INVENTORY DATA
    Edit SITE_CONFIG below to customize business name, phone, WhatsApp, & currency.
    ============================================================================ */
 
 const SITE_CONFIG = {
-  brandName: "K-AUTO",
-  brandSub: "MOTORS & PARTS",
+  brandName: "KWANT",
+  brandSub: "ENTERPRISES",
   tagline: "Direct Korean Vehicles, Commercial Buses & Genuine OEM Auto Parts",
   phoneDisplay: "+233 24 000 0000",
   phoneHref: "+233240000000",
   whatsappNumber: "233240000000", // Digits only (country code + number)
-  email: "sales@kautomotors.example",
+  email: "sales@kwantenterprises.example",
   address: "Plot 42 Motorway Industrial Hub, Auto District",
   hours: "Mon – Sat: 8:00 AM – 6:30 PM",
   defaultCurrency: "USD",
