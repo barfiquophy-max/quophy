@@ -351,12 +351,18 @@
     showToast(`Added "${product.name}" to your Order Bag`);
 
     if (triggerBtn) {
-      const original = triggerBtn.innerHTML;
+      if (!triggerBtn.dataset.origHtml) {
+        triggerBtn.dataset.origHtml = triggerBtn.innerHTML;
+      }
+      if (triggerBtn._addedTimer) {
+        clearTimeout(triggerBtn._addedTimer);
+      }
       triggerBtn.classList.add("btn-added");
       triggerBtn.innerHTML = `<span>Added &#10003;</span>`;
-      setTimeout(() => {
+      triggerBtn._addedTimer = setTimeout(() => {
         triggerBtn.classList.remove("btn-added");
-        triggerBtn.innerHTML = original;
+        triggerBtn.innerHTML = triggerBtn.dataset.origHtml;
+        triggerBtn._addedTimer = null;
       }, 950);
     }
   }
@@ -625,7 +631,67 @@
     return lines.join("\n");
   }
 
+  function renderPrintableProforma(refCode, items, customer, paymentTitle) {
+    const el = document.getElementById("printableProforma");
+    if (!el) return;
+    let total = 0;
+    const rows = items
+      .map((it, idx) => {
+        const p = getProduct(it.id);
+        if (!p) return "";
+        const lineTotal = p.price * it.qty;
+        total += lineTotal;
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHTML(p.name)}</td>
+            <td>${escapeHTML(p.sku)}</td>
+            <td>${it.qty}</td>
+            <td>${formatPrice(p.price)}</td>
+            <td><strong>${formatPrice(lineTotal)}</strong></td>
+          </tr>`;
+      })
+      .join("");
+
+    el.innerHTML = `
+      <div class="pf-header">
+        <div>
+          <h1>${escapeHTML(SITE_CONFIG.brandName)} ${escapeHTML(SITE_CONFIG.brandSub)}</h1>
+          <div>${escapeHTML(SITE_CONFIG.address)}</div>
+          <div>Tel: ${escapeHTML(SITE_CONFIG.phoneDisplay)} | ${escapeHTML(SITE_CONFIG.email)}</div>
+        </div>
+        <div style="text-align:right;">
+          <strong style="font-size:1.1rem;">PROFORMA ORDER SLIP</strong><br/>
+          <span>Ref: <strong>${escapeHTML(refCode)}</strong></span><br/>
+          <span>Date: ${new Date().toLocaleDateString()}</span>
+        </div>
+      </div>
+      <div class="pf-meta">
+        <div>
+          <strong>Customer:</strong> ${escapeHTML(customer.name)}<br/>
+          <strong>Phone / WhatsApp:</strong> ${escapeHTML(customer.phone)}<br/>
+          <strong>Location:</strong> ${escapeHTML(customer.city || "N/A")}
+        </div>
+        <div>
+          <strong>Payment Arrangement:</strong> ${escapeHTML(paymentTitle)}<br/>
+          <strong>Currency:</strong> ${escapeHTML(state.currency)}<br/>
+          ${customer.notes ? `<strong>Notes:</strong> ${escapeHTML(customer.notes)}` : ""}
+        </div>
+      </div>
+      <table class="pf-table">
+        <thead>
+          <tr><th>#</th><th>Item</th><th>SKU / OEM</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="pf-total">Estimated Total: ${formatPrice(total)} (${escapeHTML(state.currency)})</div>
+      <div class="pf-note">
+        <strong>Offline Payment Notice:</strong> No online payment was charged for this reservation. Present this reference code (${escapeHTML(refCode)}) at our showroom or via WhatsApp (${escapeHTML(SITE_CONFIG.phoneDisplay)}) to inspect and finalize payment.
+      </div>`;
+  }
+
   function openCheckoutModal(directProductId) {
+    document.getElementById("checkoutTitle").textContent = "Arrange Your Order & Payment";
     if (directProductId) {
       const exists = state.cart.find((i) => i.id === directProductId);
       if (!exists) {
@@ -734,6 +800,8 @@
       history.unshift({ refCode, date: new Date().toISOString(), customer, method: methodObj.title, items: snapshotItems });
       saveJSON(STORAGE_KEYS.orders, history.slice(0, 20));
 
+      renderPrintableProforma(refCode, snapshotItems, customer, methodObj.title);
+
       state.cart = [];
       saveJSON(STORAGE_KEYS.cart, state.cart);
       updateHeaderCounts();
@@ -745,8 +813,8 @@
           <h3 style="font-family:var(--font-display);margin:0 0 0.35rem;font-size:1.4rem;">Order Reserved — Ready for Offline Payment</h3>
           <p style="color:var(--text-muted);margin:0 0 0.4rem;">Selected arrangement: <strong>${escapeHTML(methodObj.title)}</strong></p>
           <div class="order-ref-code">${refCode}</div>
-          <p style="font-size:0.86rem;color:var(--text-muted);max-width:520px;margin:0 auto 1.3rem;">
-            Send this order directly to our WhatsApp sales desk now, copy the summary, or print your proforma slip. Zero online payment has been taken.
+          <p style="font-size:0.86rem;color:var(--text-muted);max-width:540px;margin:0 auto 1.3rem;">
+            Your reservation is saved on this device with zero online payment taken. Send it to our sales desk via WhatsApp, email, or phone below to lock in stock and finalize payment.
           </p>
           <div style="display:flex;gap:0.65rem;justify-content:center;flex-wrap:wrap;">
             <button type="button" class="btn btn-whatsapp" id="confirmSendWhatsapp">Send on WhatsApp Now</button>
@@ -907,6 +975,11 @@
         return;
       }
       state.wishlist.forEach((id) => addToCart(id));
+      state.wishlist = [];
+      saveJSON(STORAGE_KEYS.wishlist, state.wishlist);
+      updateHeaderCounts();
+      renderProducts();
+      renderWishlistDrawer();
       openOverlay("cartDrawer");
     });
     document.getElementById("clearWishlistBtn").addEventListener("click", () => {
@@ -933,7 +1006,44 @@
     sourcingForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const ref = "REQ-" + Math.random().toString(36).substring(2, 7).toUpperCase();
-      showToast(`Part Request ${ref} submitted! Our desk will contact you shortly.`);
+      const name = document.getElementById("reqName").value.trim();
+      const phone = document.getElementById("reqPhone").value.trim();
+      const cat = document.getElementById("reqCategory").value;
+      const veh = document.getElementById("reqVehicle").value.trim();
+      const details = document.getElementById("reqDetails").value.trim();
+      const reqText = [
+        `*CUSTOM PART / VEHICLE REQUEST (${ref})*`,
+        `Name: ${name}`,
+        `Phone: ${phone}`,
+        `Department: ${cat}`,
+        `Vehicle: ${veh}`,
+        `Details: ${details}`
+      ].join("\n");
+
+      document.getElementById("checkoutTitle").textContent = "Send Your Part Request";
+      document.getElementById("checkoutBody").innerHTML = `
+        <div class="order-confirm-box">
+          <div style="width:58px;height:58px;border-radius:50%;background:rgba(22,163,74,0.14);color:var(--emerald);display:grid;place-items:center;margin:0 auto 0.8rem;font-size:1.6rem;font-weight:800;">&#10003;</div>
+          <h3 style="font-family:var(--font-display);margin:0 0 0.35rem;">Part Request Prepared</h3>
+          <div class="order-ref-code">${ref}</div>
+          <p style="font-size:0.86rem;color:var(--text-muted);max-width:520px;margin:0 auto 1.2rem;">
+            Choose how you want to send this request to our parts desk (WhatsApp, Email, or Copy to send manually):
+          </p>
+          <div style="display:flex;gap:0.65rem;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-whatsapp" id="reqSendWa">Send on WhatsApp</button>
+            <a class="btn btn-dark" href="mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent("Part Request " + ref)}&body=${encodeURIComponent(reqText)}">Send via Email</a>
+            <button type="button" class="btn btn-outline" id="reqCopyBtn">Copy Request</button>
+          </div>
+        </div>`;
+      openOverlay("checkoutModal");
+      document.getElementById("reqSendWa").addEventListener("click", () => openWhatsApp(reqText));
+      document.getElementById("reqCopyBtn").addEventListener("click", () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(reqText).then(() => showToast(`Request ${ref} copied to clipboard`));
+        } else {
+          showToast(`Reference: ${ref}`);
+        }
+      });
       sourcingForm.reset();
     });
     document.getElementById("sourcingWhatsappBtn").addEventListener("click", () => {
@@ -952,13 +1062,15 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    // Back to top & Sticky header shadow
+    // Back to top, mobile WhatsApp FAB visibility & Sticky header shadow
     const backToTop = document.getElementById("backToTopBtn");
+    const fabWa = document.getElementById("fabWhatsappBtn");
     const header = document.getElementById("siteHeader");
     window.addEventListener("scroll", () => {
       const y = window.scrollY;
       header.classList.toggle("scrolled", y > 16);
       backToTop.classList.toggle("visible", y > 380);
+      fabWa.classList.toggle("visible", y > 260);
     });
     backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
