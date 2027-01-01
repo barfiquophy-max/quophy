@@ -106,6 +106,10 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   return data as T;
 }
 
+export async function fetchSetupStatusApi(): Promise<{ needsSetup: boolean }> {
+  return apiRequest('/api/auth/setup-status');
+}
+
 export async function loginApi(identifier: string, password: string): Promise<{ token: string; user: AuthUser }> {
   return apiRequest('/api/auth/login', {
     method: 'POST',

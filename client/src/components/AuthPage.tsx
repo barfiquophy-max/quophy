@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Lock, Mail, PackageCheck, User } from 'lucide-react';
-import { loginApi, registerApi, setToken, type AuthUser } from '../api';
+import { fetchSetupStatusApi, loginApi, registerApi, setToken, type AuthUser } from '../api';
 import '../styles/auth.css';
 
 interface AuthPageProps {
@@ -39,6 +39,7 @@ function SocialIcons({ label, onSocialClick }: { label: string; onSocialClick: (
 
 export function AuthPage({ onAuthenticated }: AuthPageProps) {
   const [isRegisterMode, setIsRegisterMode] = useState(false);
+  const [needsSetup, setNeedsSetup] = useState(false);
 
   const [loginIdentifier, setLoginIdentifier] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -52,6 +53,18 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
   const [regError, setRegError] = useState('');
   const [regInfo, setRegInfo] = useState('');
   const [regLoading, setRegLoading] = useState(false);
+
+  useEffect(() => {
+    fetchSetupStatusApi()
+      .then((res) => {
+        if (res.needsSetup) {
+          setNeedsSetup(true);
+          setIsRegisterMode(true);
+          setRegInfo('Create your administrator account to set up this workspace.');
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
@@ -85,16 +98,8 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
     }
   }
 
-  function fillDemo(email: string, password: string) {
-    setIsRegisterMode(false);
-    setLoginIdentifier(email);
-    setLoginPassword(password);
-    setLoginError('');
-    setLoginInfo(`Filled demo credentials for ${email}`);
-  }
-
   function handleSocial(provider: string) {
-    const msg = `${provider} OAuth can be connected later — use email/username or the demo buttons below for now.`;
+    const msg = `${provider} SSO is not configured for this workspace yet. Sign in with your email and password.`;
     if (isRegisterMode) {
       setRegInfo(msg);
     } else {
@@ -151,7 +156,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
               <button
                 type="button"
                 onClick={() =>
-                  setLoginInfo('Contact your workspace admin to reset your password, or use a demo account below.')
+                  setLoginInfo('Contact your workspace administrator to reset your password.')
                 }
               >
                 Forgot Password?
@@ -218,7 +223,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
             </div>
 
             <button type="submit" className="auth-submit-btn" disabled={regLoading}>
-              {regLoading ? 'Creating account...' : 'Register'}
+              {regLoading ? 'Creating account...' : needsSetup ? 'Create Admin Account' : 'Register'}
             </button>
 
             <SocialIcons label="or register with social platforms" onSocialClick={handleSocial} />
@@ -259,19 +264,6 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
             </button>
           </div>
         </div>
-      </div>
-
-      <div className="demo-bar">
-        <span>Quick demo accounts:</span>
-        <button type="button" className="demo-chip" onClick={() => fillDemo('admin@stocktake.local', 'admin123')}>
-          Admin
-        </button>
-        <button type="button" className="demo-chip" onClick={() => fillDemo('manager@stocktake.local', 'manager123')}>
-          Manager
-        </button>
-        <button type="button" className="demo-chip" onClick={() => fillDemo('counter@stocktake.local', 'counter123')}>
-          Counter
-        </button>
       </div>
     </div>
   );

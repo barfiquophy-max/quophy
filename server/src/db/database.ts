@@ -117,7 +117,7 @@ export function initDatabase(options: DbOptions = {}): Database.Database {
     CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON audit_logs(entity_type, entity_id);
   `);
 
-  if (options.seed !== false) {
+  if (options.seed === true) {
     seedDatabase(db);
   }
 

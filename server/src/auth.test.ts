@@ -69,4 +69,30 @@ describe('Step 3: Database, Auth & RBAC', () => {
     expect(byUsername.status).toBe(200);
     expect(byUsername.body.user.email).toBe('ilmah@stocktake.local');
   });
+
+  it('starts clean by default and promotes the first registered user to admin', async () => {
+    closeDb();
+    initDatabase({ dbPath: ':memory:' });
+    const app = createApp();
+
+    const before = await request(app).get('/api/auth/setup-status');
+    expect(before.status).toBe(200);
+    expect(before.body).toEqual({ needsSetup: true });
+
+    const first = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Kwame Mensah', email: 'kwame@company.gh', password: 'strongpassword' });
+    expect(first.status).toBe(201);
+    expect(first.body.user.role).toBe('admin');
+
+    const after = await request(app).get('/api/auth/setup-status');
+    expect(after.status).toBe(200);
+    expect(after.body).toEqual({ needsSetup: false });
+
+    const second = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Ama Boateng', email: 'ama@company.gh', password: 'strongpassword' });
+    expect(second.status).toBe(201);
+    expect(second.body.user.role).toBe('counter');
+  });
 });

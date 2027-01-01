@@ -336,36 +336,6 @@ body {
   transition-delay: 1s;
 }
 
-/* Quick Demo Fill Bar */
-.demo-bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  font-size: 12.5px;
-  color: #35505c;
-}
-
-.demo-chip {
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(5, 56, 71, 0.2);
-  background: rgba(255, 255, 255, 0.8);
-  color: #053847;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.demo-chip:hover {
-  background: #ffffff;
-  border-color: #00b8d4;
-}
-
 /* Mobile View — Top/Bottom Curved Slide matching TikTok reference */
 @media screen and (max-width: 650px) {
   .auth-container {

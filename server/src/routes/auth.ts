@@ -38,6 +38,12 @@ const updateUserSchema = z.object({
   password: z.string().min(6).max(100).optional(),
 });
 
+authRouter.get('/auth/setup-status', (_req, res) => {
+  const db = getDb();
+  const userCount = (db.prepare('SELECT COUNT(*) as count FROM users').get() as { count: number }).count;
+  res.json({ needsSetup: userCount === 0 });
+});
+
 authRouter.post('/auth/login', (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -96,16 +102,19 @@ authRouter.post('/auth/register', (req, res) => {
     return;
   }
 
+  const userCount = (db.prepare('SELECT COUNT(*) as count FROM users').get() as { count: number }).count;
+  const assignedRole: UserRole = userCount === 0 ? 'admin' : 'counter';
+
   const passwordHash = bcrypt.hashSync(parsed.data.password, 10);
   const result = db
     .prepare('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)')
-    .run(name, email, passwordHash, 'counter');
+    .run(name, email, passwordHash, assignedRole);
 
   const authUser = {
     id: Number(result.lastInsertRowid),
     name,
     email,
-    role: 'counter' as UserRole,
+    role: assignedRole,
   };
   const token = signToken(authUser);
 
@@ -115,7 +124,7 @@ authRouter.post('/auth/register', (req, res) => {
     action: 'USER_REGISTER',
     entityType: 'user',
     entityId: authUser.id,
-    details: { email, role: 'counter' },
+    details: { email, role: assignedRole },
   });
 
   res.status(201).json({ token, user: authUser });
