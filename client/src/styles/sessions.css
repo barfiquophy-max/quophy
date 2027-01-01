@@ -1,0 +1,424 @@
+.sessions-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sessions-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.search-input-wrap {
+  position: relative;
+  min-width: 240px;
+  flex: 1;
+  max-width: 340px;
+}
+
+.search-input-wrap svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search-input-wrap input {
+  width: 100%;
+  padding: 9px 14px 9px 36px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.18s ease;
+}
+
+.search-input-wrap input:focus {
+  border-color: var(--brand-cyan);
+}
+
+.session-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+.session-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  animation: fadeSlideUp 0.4s ease both;
+}
+
+.session-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 196, 223, 0.45);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.session-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.session-code {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand-cyan);
+  letter-spacing: 0.04em;
+}
+
+.session-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 2px;
+  color: var(--text-primary);
+}
+
+.session-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.status-pill.cancelled {
+  background: rgba(239, 68, 68, 0.14);
+  color: #dc2626;
+}
+
+/* Detail / Counting Sheet */
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sheet-title-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.15s ease;
+}
+
+.back-btn:hover {
+  border-color: var(--brand-cyan);
+  transform: translateX(-2px);
+}
+
+.sheet-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-outline-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.btn-outline-action:hover {
+  border-color: var(--brand-cyan);
+  color: var(--brand-cyan);
+}
+
+.btn-danger-soft {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.08);
+  color: #ef4444;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-danger-soft:hover {
+  background: rgba(239, 68, 68, 0.16);
+}
+
+.counting-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.counting-table th {
+  text-align: left;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding: 10px 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.counting-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.counting-table tr:last-child td {
+  border-bottom: none;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.step-btn {
+  width: 28px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.step-btn:hover:not(:disabled) {
+  border-color: var(--brand-cyan);
+  color: var(--brand-cyan);
+}
+
+.qty-input {
+  width: 72px;
+  height: 32px;
+  text-align: center;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  outline: none;
+}
+
+.qty-input:focus {
+  border-color: var(--brand-cyan);
+}
+
+.reason-input {
+  width: 100%;
+  min-width: 140px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.reason-input:focus {
+  border-color: var(--brand-cyan);
+}
+
+.btn-match {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+[data-theme='dark'] .btn-match {
+  color: #6ee7b7;
+}
+
+.btn-match:hover:not(:disabled) {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.btn-save-row {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: none;
+  background: var(--brand-cyan);
+  color: #032b36;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.saved-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Client Stock Sheet (4-column spreadsheet format + print layout) */
+.client-sheet-wrap {
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.print-only-sheet {
+  display: none;
+}
+
+.client-sheet-header {
+  margin-bottom: 12px;
+}
+
+.client-sheet-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.client-sheet-header p {
+  font-size: 12.5px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.client-sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 14px;
+  color: #000000;
+  background: #ffffff;
+}
+
+.client-sheet-table th,
+.client-sheet-table td {
+  border: 1px solid #000000;
+  padding: 7px 12px;
+}
+
+.client-sheet-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+  text-align: left;
+}
+
+.client-sheet-table .col-name {
+  text-align: center;
+}
+
+.client-sheet-table .col-center {
+  text-align: center;
+}
+
+.client-sheet-table .col-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.client-sheet-total-row .total-label {
+  text-align: center;
+  font-weight: 700;
+  border: 1px solid #000000;
+}
+
+.client-sheet-total-row .total-spacer {
+  border: none;
+  background: transparent;
+}
+
+.client-sheet-total-row .total-highlight {
+  background: #ff0000;
+  color: #000000;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: underline;
+  text-decoration-style: double;
+  border: 1px solid #000000;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@media print {
+  .dash-sidebar,
+  .dash-topbar,
+  .sheet-actions,
+  .back-btn,
+  .sessions-toolbar,
+  .btn-match,
+  .btn-save-row,
+  .step-btn,
+  .no-print {
+    display: none !important;
+  }
+  .print-only-sheet {
+    display: block !important;
+  }
+  .dash-content {
+    padding: 0 !important;
+  }
+  .client-sheet-wrap {
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  .dash-card {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+}
