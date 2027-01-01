@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/api.ts","./src/main.tsx","./src/components/AuditTrailView.tsx","./src/components/AuthPage.tsx","./src/components/Dashboard.tsx","./src/components/ProductsView.tsx","./src/components/ReportsView.tsx","./src/components/StockTakingView.tsx","./src/components/UsersView.tsx"],"version":"5.9.3"}
