@@ -1,7 +1,11 @@
-import Database from 'better-sqlite3';
+import type Database from 'better-sqlite3';
+import { createRequire } from 'node:module';
 import bcrypt from 'bcryptjs';
 import fs from 'node:fs';
 import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+const BetterSqlite3 = require(process.env.STOCKTAKE_SQLITE_MODULE || 'better-sqlite3') as typeof Database;
 
 export interface DbOptions {
   dbPath?: string;
@@ -23,7 +27,7 @@ export function initDatabase(options: DbOptions = {}): Database.Database {
     fs.mkdirSync(path.dirname(targetPath), { recursive: true });
   }
 
-  const db = new Database(targetPath);
+  const db = new BetterSqlite3(targetPath);
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
 

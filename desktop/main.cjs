@@ -54,6 +54,7 @@ async function startEmbeddedServer() {
   const serverEntry = path.join(baseDir, 'server', 'dist', 'index.js');
   const clientDist = path.join(baseDir, 'client', 'dist');
   const dbPath = path.join(app.getPath('userData'), 'stocktake.db');
+  const desktopSqlite = require.resolve('better-sqlite3');
 
   serverProcess = spawn(process.execPath, [serverEntry], {
     env: {
@@ -62,6 +63,7 @@ async function startEmbeddedServer() {
       PORT: String(port),
       STOCKTAKE_DB_PATH: dbPath,
       STOCKTAKE_CLIENT_DIST: clientDist,
+      STOCKTAKE_SQLITE_MODULE: desktopSqlite,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });

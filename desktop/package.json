@@ -5,13 +5,18 @@
   "description": "Electron desktop wrapper for Quophy StockTake",
   "main": "main.cjs",
   "scripts": {
+    "postinstall": "electron-rebuild -f -w better-sqlite3",
     "start": "electron .",
     "dev": "STOCKTAKE_DEV_URL=http://localhost:5173 electron .",
     "dist:win": "electron-builder --win",
     "dist:mac": "electron-builder --mac",
     "dist:linux": "electron-builder --linux"
   },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1"
+  },
   "devDependencies": {
+    "@electron/rebuild": "^3.7.2",
     "electron": "^35.0.0",
     "electron-builder": "^25.1.8"
   },
