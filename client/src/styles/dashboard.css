@@ -353,6 +353,31 @@
   gap: 10px;
 }
 
+.currency-select {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.currency-select:hover:not(:disabled),
+.currency-select:focus {
+  border-color: var(--brand-cyan);
+  color: var(--brand-cyan);
+}
+
+.currency-select:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
 .icon-btn {
   position: relative;
   width: 38px;

@@ -6,6 +6,8 @@ import { z } from 'zod';
 import { getDb } from '../db/database.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { logAudit } from '../utils/audit.js';
+import { getActiveCurrency } from '../utils/currency.js';
+import { addClientStockSheet } from '../utils/clientSheetExcel.js';
 
 export const productsRouter = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
@@ -288,6 +290,7 @@ productsRouter.get('/products/export.csv', authenticate, (req, res) => {
 
 productsRouter.get('/products/export.xlsx', authenticate, async (_req, res) => {
   const db = getDb();
+  const currency = getActiveCurrency(db);
   const rows = db.prepare('SELECT * FROM products ORDER BY category ASC, sku ASC').all() as Array<
     Record<string, unknown>
   >;
@@ -296,16 +299,27 @@ productsRouter.get('/products/export.xlsx', authenticate, async (_req, res) => {
   workbook.creator = 'Quophy StockTake';
   workbook.created = new Date();
 
-  const sheet = workbook.addWorksheet('Inventory Catalog');
+  addClientStockSheet(
+    workbook,
+    'Client Stock Sheet',
+    rows.map((r) => ({
+      name: String(r.name ?? ''),
+      quantity: Number(r.quantity_on_hand) || 0,
+      unitPrice: Number(r.unit_cost) || 0,
+    })),
+    currency
+  );
+
+  const sheet = workbook.addWorksheet('Full Catalog (SKU)');
   sheet.columns = [
     { header: 'SKU', key: 'sku', width: 14 },
     { header: 'Barcode', key: 'barcode', width: 18 },
     { header: 'Name', key: 'name', width: 32 },
     { header: 'Category', key: 'category', width: 18 },
     { header: 'Unit', key: 'unit', width: 10 },
-    { header: 'Unit Cost', key: 'unit_cost', width: 13 },
+    { header: 'Unit Cost', key: 'unit_cost', width: 15 },
     { header: 'Quantity On Hand', key: 'quantity_on_hand', width: 18 },
-    { header: 'Total Value', key: 'total_value', width: 15 },
+    { header: 'Total Value', key: 'total_value', width: 16 },
     { header: 'Low Stock Threshold', key: 'low_stock_threshold', width: 20 },
     { header: 'Location', key: 'location', width: 20 },
   ];
@@ -334,8 +348,8 @@ productsRouter.get('/products/export.xlsx', authenticate, async (_req, res) => {
     });
   }
 
-  sheet.getColumn('unit_cost').numFmt = '$#,##0.00';
-  sheet.getColumn('total_value').numFmt = '$#,##0.00';
+  sheet.getColumn('unit_cost').numFmt = currency.excelNumFmt;
+  sheet.getColumn('total_value').numFmt = currency.excelNumFmt;
 
   const buffer = await workbook.xlsx.writeBuffer();
   res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -361,7 +375,14 @@ productsRouter.post(
       if (originalName.endsWith('.xlsx')) {
         const workbook = new ExcelJS.Workbook();
         await workbook.xlsx.load(req.file.buffer as unknown as ArrayBuffer);
-        const sheet = workbook.worksheets[0];
+        const sheet =
+          workbook.getWorksheet('Full Catalog (SKU)') ??
+          workbook.worksheets.find((ws) => {
+            const firstRowValues: string[] = [];
+            ws.getRow(1).eachCell((cell) => firstRowValues.push(String(cell.value ?? '').trim().toLowerCase()));
+            return firstRowValues.includes('sku');
+          }) ??
+          workbook.worksheets[0];
         if (!sheet) {
           res.status(400).json({ error: 'Excel workbook has no worksheets' });
           return;

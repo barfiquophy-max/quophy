@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Download,
+  FileSpreadsheet,
   Plus,
   Printer,
   Search,
@@ -14,6 +15,7 @@ import {
   cancelSessionApi,
   completeSessionApi,
   downloadSessionCsvApi,
+  downloadSessionXlsxApi,
   fetchSessionDetailApi,
   fetchSessionsApi,
   recordCountApi,
@@ -21,10 +23,13 @@ import {
   type StockCountItem,
   type StockSessionSummary,
 } from '../api';
+import { formatMoney, type CurrencyConfig } from '../currency';
+import { ClientStockSheet } from './ClientStockSheet';
 import '../styles/sessions.css';
 
 interface StockTakingViewProps {
   user: AuthUser;
+  currency: CurrencyConfig;
   initialSessionId?: number | null;
   onOpenNewSessionModal: () => void;
   onDataChanged: () => void;
@@ -32,16 +37,9 @@ interface StockTakingViewProps {
   refreshKey: number;
 }
 
-function formatMoney(n: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 2,
-  }).format(n);
-}
-
 export function StockTakingView({
   user,
+  currency,
   initialSessionId,
   onOpenNewSessionModal,
   onDataChanged,
@@ -244,6 +242,16 @@ export function StockTakingView({
     }
   }
 
+  async function handleExportXlsx() {
+    if (!detail) return;
+    try {
+      await downloadSessionXlsxApi(detail.id, detail.code);
+      onToast(`Exported ${detail.code}-client-stock-sheet.xlsx`);
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Export failed', 'error');
+    }
+  }
+
   /* ================= DETAIL: LIVE COUNTING SHEET ================= */
   if (selectedId !== null && detail) {
     const isOpen = detail.status === 'in_progress';
@@ -251,7 +259,7 @@ export function StockTakingView({
 
     return (
       <>
-        <div className="sheet-header">
+        <div className="sheet-header no-print">
           <div className="sheet-title-group">
             <button
               type="button"
@@ -280,6 +288,10 @@ export function StockTakingView({
           </div>
 
           <div className="sheet-actions">
+            <button type="button" className="btn-outline-action" onClick={handleExportXlsx}>
+              <FileSpreadsheet size={15} />
+              Export Excel
+            </button>
             <button type="button" className="btn-outline-action" onClick={handleExportCsv}>
               <Download size={15} />
               Export CSV
@@ -304,7 +316,7 @@ export function StockTakingView({
         </div>
 
         {/* Summary KPI Strip */}
-        <section className="kpi-grid">
+        <section className="kpi-grid no-print">
           <div className="kpi-card">
             <span className="kpi-label">Counted Progress</span>
             <span className="kpi-value">
@@ -338,14 +350,14 @@ export function StockTakingView({
               }}
             >
               {sheetStats.netVarianceVal > 0 ? '+' : ''}
-              {formatMoney(sheetStats.netVarianceVal)}
+              {formatMoney(sheetStats.netVarianceVal, currency)}
             </span>
             <span className="kpi-sub">At unit cost valuation</span>
           </div>
         </section>
 
         {/* Filter & Counting Sheet Table */}
-        <section className="dash-card">
+        <section className="dash-card no-print">
           <div className="sessions-toolbar" style={{ marginBottom: 16 }}>
             <div className="sessions-filters">
               <div className="search-input-wrap">
@@ -474,7 +486,7 @@ export function StockTakingView({
                             <span className={`variance-chip ${varClass}`}>
                               {liveVarQty > 0 ? '+' : ''}
                               {liveVarQty} ({liveVarVal !== null && liveVarVal > 0 ? '+' : ''}
-                              {formatMoney(liveVarVal ?? 0)})
+                              {formatMoney(liveVarVal ?? 0, currency)})
                             </span>
                           )}
                         </td>
@@ -535,6 +547,19 @@ export function StockTakingView({
           )}
         </section>
 
+        <ClientStockSheet
+          printOnly
+          title={`${detail.code} — ${detail.title}`}
+          subtitle={`Stock-Taking Client Sheet (${currency.label})`}
+          currency={currency}
+          rows={items.map((it) => ({
+            id: it.product_id,
+            name: it.product_name,
+            quantity: it.counted_qty ?? it.expected_qty,
+            unitPrice: it.unit_cost,
+          }))}
+        />
+
         {/* Approve & Complete Confirmation Modal */}
         {showCompleteModal && (
           <div className="modal-backdrop" onClick={() => setShowCompleteModal(false)}>
@@ -544,7 +569,7 @@ export function StockTakingView({
               </div>
               <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', marginBottom: 14 }}>
                 You have counted <strong>{sheetStats.counted}</strong> of <strong>{sheetStats.total}</strong> SKUs with
-                a net variance of <strong>{formatMoney(sheetStats.netVarianceVal)}</strong>.
+                a net variance of <strong>{formatMoney(sheetStats.netVarianceVal, currency)}</strong>.
               </p>
               <label
                 style={{
@@ -663,7 +688,7 @@ export function StockTakingView({
                     </span>
                     <span className={`variance-chip ${varClass}`}>
                       {s.variance_value > 0 ? '+' : ''}
-                      {formatMoney(s.variance_value)}
+                      {formatMoney(s.variance_value, currency)}
                     </span>
                   </div>
                   <div className="bar-track" style={{ height: 8 }}>

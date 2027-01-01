@@ -236,22 +236,35 @@ export async function cancelSessionApi(sessionId: number): Promise<{ session: St
 }
 
 export async function downloadSessionCsvApi(sessionId: number, code: string): Promise<void> {
-  const token = getToken();
-  const res = await fetch(`/api/sessions/${sessionId}/export.csv`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  return downloadFileApi(`/api/sessions/${sessionId}/export.csv`, `${code}-variance-report.csv`);
+}
+
+export async function downloadSessionXlsxApi(sessionId: number, code: string): Promise<void> {
+  return downloadFileApi(`/api/sessions/${sessionId}/export.xlsx`, `${code}-client-stock-sheet.xlsx`);
+}
+
+export interface CurrencySetting {
+  code: string;
+  symbol: string;
+  label: string;
+  excelNumFmt?: string;
+}
+
+export async function fetchSettingsApi(): Promise<{
+  currency: CurrencySetting;
+  supportedCurrencies: CurrencySetting[];
+}> {
+  return apiRequest('/api/settings');
+}
+
+export async function updateCurrencyApi(currency_code: string): Promise<{
+  currency: CurrencySetting;
+  supportedCurrencies: CurrencySetting[];
+}> {
+  return apiRequest('/api/settings', {
+    method: 'PATCH',
+    body: JSON.stringify({ currency_code }),
   });
-  if (!res.ok) {
-    throw new Error('Failed to export CSV');
-  }
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${code}-variance-report.csv`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
 }
 
 export interface ProductItem {

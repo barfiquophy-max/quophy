@@ -1,8 +1,11 @@
 import { Router } from 'express';
+import ExcelJS from 'exceljs';
 import { z } from 'zod';
 import { getDb } from '../db/database.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { logAudit } from '../utils/audit.js';
+import { getActiveCurrency } from '../utils/currency.js';
+import { addClientStockSheet } from '../utils/clientSheetExcel.js';
 
 export const sessionsRouter = Router();
 
@@ -312,4 +315,90 @@ sessionsRouter.get('/sessions/:id/export.csv', authenticate, (req, res) => {
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="${session.code}-variance-report.csv"`);
   res.send(lines.join('\n'));
+});
+
+sessionsRouter.get('/sessions/:id/export.xlsx', authenticate, async (req, res) => {
+  const sessionId = Number(req.params.id);
+  const db = getDb();
+  const session = db.prepare('SELECT code, title FROM stock_sessions WHERE id = ?').get(sessionId) as
+    | { code: string; title: string }
+    | undefined;
+  if (!session) {
+    res.status(404).json({ error: 'Session not found' });
+    return;
+  }
+
+  const currency = getActiveCurrency(db);
+  const rows = db
+    .prepare(
+      `SELECT p.sku, p.name, p.category, p.unit, p.location,
+              c.expected_qty, c.counted_qty, c.variance_qty, c.unit_cost, c.variance_value, c.reason
+       FROM stock_counts c
+       JOIN products p ON p.id = c.product_id
+       WHERE c.session_id = ?
+       ORDER BY p.category ASC, p.sku ASC`
+    )
+    .all(sessionId) as Array<Record<string, unknown>>;
+
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'Quophy StockTake';
+  workbook.created = new Date();
+
+  addClientStockSheet(
+    workbook,
+    'Client Stock Sheet',
+    rows.map((r) => ({
+      name: String(r.name ?? ''),
+      quantity: Number(r.counted_qty ?? r.expected_qty ?? 0) || 0,
+      unitPrice: Number(r.unit_cost) || 0,
+    })),
+    currency
+  );
+
+  const detailSheet = workbook.addWorksheet('Variance Details');
+  detailSheet.columns = [
+    { header: 'SKU', key: 'sku', width: 14 },
+    { header: 'Product Name', key: 'name', width: 30 },
+    { header: 'Category', key: 'category', width: 18 },
+    { header: 'Expected Qty', key: 'expected_qty', width: 14 },
+    { header: 'Counted Qty', key: 'counted_qty', width: 14 },
+    { header: 'Variance Qty', key: 'variance_qty', width: 14 },
+    { header: 'Unit Price', key: 'unit_cost', width: 16 },
+    { header: 'Expected Total', key: 'expected_total', width: 16 },
+    { header: 'Variance Value', key: 'variance_value', width: 16 },
+    { header: 'Reason', key: 'reason', width: 26 },
+  ];
+
+  detailSheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+  detailSheet.getRow(1).fill = {
+    type: 'pattern',
+    pattern: 'solid',
+    fgColor: { argb: 'FF032B36' },
+  };
+
+  for (const r of rows) {
+    const qty = Number(r.counted_qty ?? r.expected_qty ?? 0) || 0;
+    const price = Number(r.unit_cost) || 0;
+    detailSheet.addRow({
+      sku: r.sku,
+      name: r.name,
+      category: r.category,
+      expected_qty: Number(r.expected_qty) || 0,
+      counted_qty: r.counted_qty == null ? '' : Number(r.counted_qty),
+      variance_qty: r.variance_qty == null ? '' : Number(r.variance_qty),
+      unit_cost: price,
+      expected_total: Number((qty * price).toFixed(2)),
+      variance_value: r.variance_value == null ? '' : Number(r.variance_value),
+      reason: r.reason ?? '',
+    });
+  }
+
+  detailSheet.getColumn('unit_cost').numFmt = currency.excelNumFmt;
+  detailSheet.getColumn('expected_total').numFmt = currency.excelNumFmt;
+  detailSheet.getColumn('variance_value').numFmt = currency.excelNumFmt;
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.setHeader('Content-Disposition', `attachment; filename="${session.code}-client-stock-sheet.xlsx"`);
+  res.send(Buffer.from(buffer));
 });

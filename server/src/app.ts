@@ -8,6 +8,7 @@ import { dashboardRouter } from './routes/dashboard.js';
 import { productsRouter } from './routes/products.js';
 import { sessionsRouter } from './routes/sessions.js';
 import { auditRouter } from './routes/audit.js';
+import { settingsRouter } from './routes/settings.js';
 
 export function createApp(): express.Express {
   const app = express();
@@ -25,6 +26,7 @@ export function createApp(): express.Express {
   app.use('/api', productsRouter);
   app.use('/api', sessionsRouter);
   app.use('/api', auditRouter);
+  app.use('/api', settingsRouter);
 
   const clientDist = process.env.STOCKTAKE_CLIENT_DIST || path.resolve(process.cwd(), '..', 'client', 'dist');
   if (fs.existsSync(clientDist)) {

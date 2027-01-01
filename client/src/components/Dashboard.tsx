@@ -29,9 +29,17 @@ import {
   createProductApi,
   createSessionApi,
   fetchDashboardSummary,
+  fetchSettingsApi,
+  updateCurrencyApi,
   type AuthUser,
   type DashboardSummary,
 } from '../api';
+import {
+  DEFAULT_CURRENCY,
+  FALLBACK_CURRENCIES,
+  formatMoney,
+  type CurrencyConfig,
+} from '../currency';
 import { StockTakingView } from './StockTakingView';
 import { ProductsView } from './ProductsView';
 import { ReportsView } from './ReportsView';
@@ -76,14 +84,6 @@ function useCountUp(target: number, duration = 650): number {
   return value;
 }
 
-function formatCurrency(n: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: n >= 1000 ? 0 : 2,
-  }).format(n);
-}
-
 function formatRelativeTime(iso: string): string {
   const ts = new Date(iso.endsWith('Z') ? iso : `${iso}Z`).getTime();
   const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
@@ -104,6 +104,7 @@ function formatActionLabel(action: string): string {
     SESSION_START: 'started a stock-taking session',
     SESSION_COMPLETE: 'completed a stock-taking session',
     COUNT_RECORD: 'recorded a physical count',
+    SETTINGS_UPDATE: 'updated workspace settings',
   };
   return map[action] || action.toLowerCase().replace(/_/g, ' ');
 }
@@ -130,6 +131,12 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
   const [sessionsRefreshKey, setSessionsRefreshKey] = useState(0);
   const [productsRefreshKey, setProductsRefreshKey] = useState(0);
+  const [currency, setCurrency] = useState<CurrencyConfig>(DEFAULT_CURRENCY);
+  const [supportedCurrencies, setSupportedCurrencies] = useState<CurrencyConfig[]>(FALLBACK_CURRENCIES);
+  const [savingCurrency, setSavingCurrency] = useState(false);
+
+  const canChangeCurrency = user.role === 'admin' || user.role === 'manager';
+  const formatCurrency = (n: number) => formatMoney(n, currency);
 
   // New session form
   const [sessionTitle, setSessionTitle] = useState('');
@@ -169,7 +176,29 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
 
   useEffect(() => {
     loadSummary();
+    fetchSettingsApi()
+      .then((res) => {
+        setCurrency(res.currency);
+        if (res.supportedCurrencies?.length) {
+          setSupportedCurrencies(res.supportedCurrencies);
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  async function handleCurrencyChange(nextCode: string) {
+    if (!canChangeCurrency) return;
+    setSavingCurrency(true);
+    try {
+      const res = await updateCurrencyApi(nextCode);
+      setCurrency(res.currency);
+      pushToast(`Currency updated to ${res.currency.label}`);
+    } catch (err) {
+      pushToast(err instanceof Error ? err.message : 'Failed to update currency', 'error');
+    } finally {
+      setSavingCurrency(false);
+    }
+  }
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -384,6 +413,24 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
           </div>
 
           <div className="topbar-actions">
+            <select
+              aria-label="Currency setting"
+              className="currency-select"
+              value={currency.code}
+              disabled={!canChangeCurrency || savingCurrency}
+              onChange={(e) => handleCurrencyChange(e.target.value)}
+              title={
+                canChangeCurrency
+                  ? 'Select display & export currency'
+                  : `Workspace currency: ${currency.label}`
+              }
+            >
+              {supportedCurrencies.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.symbol} {c.code}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
               className={`icon-btn${refreshing ? ' spinning' : ''}`}
@@ -425,6 +472,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
           {activeTab === 'products' ? (
             <ProductsView
               user={user}
+              currency={currency}
               refreshKey={productsRefreshKey}
               onOpenNewProductModal={() => setShowNewProductModal(true)}
               onDataChanged={() => loadSummary()}
@@ -433,6 +481,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
           ) : activeTab === 'sessions' ? (
             <StockTakingView
               user={user}
+              currency={currency}
               initialSessionId={selectedSessionId}
               onOpenNewSessionModal={() => setShowNewSessionModal(true)}
               onDataChanged={() => loadSummary()}
@@ -440,7 +489,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
               refreshKey={sessionsRefreshKey}
             />
           ) : activeTab === 'reports' ? (
-            <ReportsView onToast={pushToast} />
+            <ReportsView currency={currency} onToast={pushToast} />
           ) : activeTab === 'users' ? (
             <UsersView user={user} onToast={pushToast} />
           ) : activeTab === 'audit' ? (
@@ -565,7 +614,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
                         className={`segmented-btn${chartMetric === 'value' ? ' active' : ''}`}
                         onClick={() => setChartMetric('value')}
                       >
-                        Value ($)
+                        Value ({currency.symbol})
                       </button>
                       <button
                         type="button"
@@ -934,7 +983,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
               </div>
               <div className="form-grid">
                 <div className="field">
-                  <label>Unit Cost ($)</label>
+                  <label>Unit Cost ({currency.symbol})</label>
                   <input
                     type="number"
                     step="0.01"

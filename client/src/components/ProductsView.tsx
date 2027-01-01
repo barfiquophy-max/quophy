@@ -20,21 +20,20 @@ import {
   type AuthUser,
   type ProductItem,
 } from '../api';
+import { formatMoney, type CurrencyConfig } from '../currency';
 
 interface ProductsViewProps {
   user: AuthUser;
+  currency: CurrencyConfig;
   refreshKey: number;
   onOpenNewProductModal: () => void;
   onDataChanged: () => void;
   onToast: (message: string, type?: 'info' | 'error') => void;
 }
 
-function formatMoney(n: number): string {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
-}
-
 export function ProductsView({
   user,
+  currency,
   refreshKey,
   onOpenNewProductModal,
   onDataChanged,
@@ -270,7 +269,7 @@ export function ProductsView({
                       </td>
                       <td>{p.category}</td>
                       <td style={{ color: 'var(--text-secondary)', fontSize: 12.5 }}>{p.location || '—'}</td>
-                      <td>{formatMoney(p.unit_cost)}</td>
+                      <td>{formatMoney(p.unit_cost, currency)}</td>
                       <td>
                         <div className="qty-stepper">
                           {canAdjust && (
@@ -288,7 +287,7 @@ export function ProductsView({
                           )}
                         </div>
                       </td>
-                      <td style={{ fontWeight: 600 }}>{formatMoney(p.quantity_on_hand * p.unit_cost)}</td>
+                      <td style={{ fontWeight: 600 }}>{formatMoney(p.quantity_on_hand * p.unit_cost, currency)}</td>
                       <td>
                         <span
                           className={`status-pill ${isOut ? 'cancelled' : isLow ? 'in_progress' : 'completed'}`}
@@ -371,7 +370,7 @@ export function ProductsView({
               </div>
               <div className="form-grid">
                 <div className="field">
-                  <label>Unit Cost ($)</label>
+                  <label>Unit Cost ({currency.symbol})</label>
                   <input
                     type="number"
                     step="0.01"

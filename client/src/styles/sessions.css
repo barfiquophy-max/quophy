@@ -308,6 +308,92 @@
   font-weight: 600;
 }
 
+/* Client Stock Sheet (4-column spreadsheet format + print layout) */
+.client-sheet-wrap {
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.print-only-sheet {
+  display: none;
+}
+
+.client-sheet-header {
+  margin-bottom: 12px;
+}
+
+.client-sheet-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.client-sheet-header p {
+  font-size: 12.5px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.client-sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 14px;
+  color: #000000;
+  background: #ffffff;
+}
+
+.client-sheet-table th,
+.client-sheet-table td {
+  border: 1px solid #000000;
+  padding: 7px 12px;
+}
+
+.client-sheet-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+  text-align: left;
+}
+
+.client-sheet-table .col-name {
+  text-align: center;
+}
+
+.client-sheet-table .col-center {
+  text-align: center;
+}
+
+.client-sheet-table .col-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.client-sheet-total-row .total-label {
+  text-align: center;
+  font-weight: 700;
+  border: 1px solid #000000;
+}
+
+.client-sheet-total-row .total-spacer {
+  border: none;
+  background: transparent;
+}
+
+.client-sheet-total-row .total-highlight {
+  background: #ff0000;
+  color: #000000;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: underline;
+  text-decoration-style: double;
+  border: 1px solid #000000;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
 @media print {
   .dash-sidebar,
   .dash-topbar,
@@ -316,11 +402,20 @@
   .sessions-toolbar,
   .btn-match,
   .btn-save-row,
-  .step-btn {
+  .step-btn,
+  .no-print {
     display: none !important;
+  }
+  .print-only-sheet {
+    display: block !important;
   }
   .dash-content {
     padding: 0 !important;
+  }
+  .client-sheet-wrap {
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
   }
   .dash-card {
     box-shadow: none !important;
